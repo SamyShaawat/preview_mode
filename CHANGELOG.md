@@ -4,6 +4,18 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+- Redesigned popup: records are grouped under Deleted, New and Changed with an icon, a colour and a count, and each group folds. Old and new values line up in columns, and an empty old value is shown as (empty).
+- Yellow is now used only for warnings and incomplete previews. "Nothing has been saved yet" is a neutral notice.
+- The journal table has totals and uses the user's number format and the currency's decimals.
+- The switch shows "Preview mode" and a filled track when on, and a crossed-out eye when off.
+- On phones the popup reflows: Where goes under the record, and Confirm has its own row.
+- Confirm shows a spinner while the click runs, and is red when the click only deletes.
+- The "Confirming will..." sentence is hidden when the click would fail.
+
+### Fixed
+- Copied text keeps its spaces (it read `Quotation->Sales Order` in production mode).
+
 ## [1.0.1] - 2026-11-10
 
 Everything since 1.0.0.

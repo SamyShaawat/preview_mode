@@ -352,6 +352,12 @@ msgid "No"
 msgstr "No"
 
 #. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "No changes to list."
+msgstr "No hay cambios que mostrar."
+
+#. module: preview_mode
 #: model:ir.model.fields,field_description:preview_mode.field_res_users__preview_mode_enabled
 #: model:ir.module.module,shortdesc:base.module_preview_mode
 msgid "Preview Mode"
@@ -502,6 +508,12 @@ msgstr ""
 
 #. module: preview_mode
 #. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "Total"
+msgstr "Total"
+
+#. module: preview_mode
+#. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_list.js:0
 msgid "Unarchive"
 msgstr "Desarchivar"
@@ -510,12 +522,6 @@ msgstr "Desarchivar"
 #: model:ir.model,name:preview_mode.model_res_users
 msgid "User"
 msgstr "Usuario"
-
-#. module: preview_mode
-#. odoo-javascript
-#: code:addons/preview_mode/static/src/preview_dialog.xml:0
-msgid "What"
-msgstr "Qué"
 
 #. module: preview_mode
 #. odoo-javascript
