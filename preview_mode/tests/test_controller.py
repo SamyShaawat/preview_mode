@@ -108,3 +108,11 @@ class TestController(HttpCase):
         info = self.make_jsonrpc_request('/web/session/get_session_info', {})
         self.assertFalse(info['preview_mode_enabled'])
         self.assertFalse(info['preview_mode_available'])
+
+    def test_session_has_company_currency(self):
+        # The journal table in the popup formats its totals with the company currency.
+        self.authenticate('admin', 'admin')
+        info = self.make_jsonrpc_request('/web/session/get_session_info', {})
+        companies = info['user_companies']['allowed_companies']
+        company = self.env.ref('base.user_admin').company_id
+        self.assertEqual(companies[str(company.id)]['currency_id'], company.currency_id.id)

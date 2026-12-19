@@ -110,8 +110,9 @@ This is the 18.0 branch. Version differences are kept in places marked `# PORT:`
 - `controllers/main.py`: route type `json` (`jsonrpc` on 19 and 20).
 - `models/payload.py`: `get_param` instead of `get_float` / `get_int` / `get_bool`.
 - `models/formatting.py`: datetimes are formatted with the user's language date and time format, passed explicitly.
-- `static/src/preview_dialog.js`, `preview_service.js`, `preview_toggle.js`: Owl 2 (`static props`, `reactive`, `useState`) where 20.0 uses Owl 3 (`useProps`, `proxy`).
-- `static/src/preview_toggle.xml`: Font Awesome eye icon.
+- `static/src/preview_dialog.js`, `preview_service.js`, `preview_toggle.js`: Owl 2 (`static props`, `reactive`, `useState`, `useRef`) where 20.0 uses Owl 3 (`useProps`, `proxy`, `signal`).
+- `static/src/preview_toggle.xml`, `preview_dialog.xml`, `preview_dialog.js`: Font Awesome icons.
+- `models/ir_http.py`: adds `currency_id` to each company in the session (19 and later have it); the popup reads it from the `company` service for the decimals of the journal table.
 - `static/src/preview_list.js`: the Archive confirmation is built in `ListController.getStaticActionMenuItems` on 18.0 (on 19 and 20 it is `DynamicList.toggleArchiveWithConfirmation`).
 - `static/src/preview_service.js`: `doActionButton` is in `webclient/actions/action_service.js`.
 - Tests: `groups_id` instead of `group_ids`, `set_param` instead of `set_bool` / `set_str`, `acc_number` instead of `account_number`.
