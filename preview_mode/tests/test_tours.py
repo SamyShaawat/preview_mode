@@ -95,3 +95,15 @@ class TestPreviewTours(HttpCase):
 
         with patch.object(type(self.partner), 'copy', button):
             self._tour('preview_mode_no_access', login='pm_tour_user')
+
+    def test_copy_uses_the_currency_decimals(self):
+        currency = self.env['res.currency'].create({'name': 'PMD', 'symbol': 'PMD', 'rounding': 0.001})
+        self.env.ref('base.user_admin').company_id.currency_id = currency
+        # A journal needs Accounting; only its display matters here, so the payload is given.
+        payload = {
+            'show': True, 'changes': [], 'emails': [], 'warnings': [], 'incomplete': False, 'summary': '', 'sections': [],
+            'journal': [{'move': 'PM/1', 'balanced': True, 'lines': [
+                {'account': 'Cash', 'debit': 12.345, 'credit': 0}, {'account': 'Sales', 'debit': 0, 'credit': 12.345}]}],
+        }
+        with patch('odoo.addons.preview_mode.controllers.main.build_preview', return_value=payload):
+            self._tour('preview_mode_copy_decimals')
