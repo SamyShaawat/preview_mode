@@ -4,7 +4,11 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
-## [1.1.2] - 2026-12-19
+## [1.0.0] - 2026-12-19
+
+First release on the Odoo Apps Store. Version numbers restart at 1.0.0 here; the code is the same as pre-release 1.1.2. If you installed a pre-release, upgrade the module by hand once (`-u preview_mode`), because Odoo sees 1.0.0 as older.
+
+## Pre-release 1.1.2 - 2026-12-19
 
 ### Fixed
 - A button whose first step is a call to an outside service now opens the popup. Before, its call was blocked in the preview and the click then ran for real without asking.
@@ -12,12 +16,12 @@ All notable changes to this module are listed here. The format follows [Keep a C
 - A second click while a preview is loading no longer runs for real. On the same page it is ignored; from another tab the module asks first.
 - Copied journal amounts use the currency's decimals and the user's number format, like the popup. They were always cut to two decimals.
 
-## [1.1.1] - 2026-12-19
+## Pre-release 1.1.1 - 2026-12-19
 
 ### Changed
 - The Odoo Apps Store thumbnail is now the animated demo instead of a still image. No change to the module itself.
 
-## [1.1.0] - 2026-12-19
+## Pre-release 1.1.0 - 2026-12-19
 
 ### Changed
 - Redesigned popup: records are grouped under Deleted, New and Changed with an icon, a colour and a count, and each group folds. Old and new values line up in columns, and an empty old value is shown as (empty).
@@ -31,7 +35,7 @@ All notable changes to this module are listed here. The format follows [Keep a C
 ### Fixed
 - Copied text keeps its spaces (it read `Quotation->Sales Order` in production mode).
 
-## [1.0.0] - 2026-11-10
+## Pre-release 1.0.0 - 2026-11-10
 
 First release on 16.0, ported from the 20.0 module.
 
