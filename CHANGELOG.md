@@ -4,6 +4,9 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+- Copied journal amounts use the currency's decimals and the user's number format, like the popup. They were always cut to two decimals.
+
 ## [1.1.1] - 2026-12-19
 
 ### Changed
