@@ -103,4 +103,4 @@ Lint: `pre-commit run --all-files` (see `CONTRIBUTING.md`).
 
 ## Porting notes
 
-Only 20.0 is supported today. Version differences are kept in places marked `# PORT:`; find them with `grep -rn "PORT:" .`. They cover, among others: the ACL file (`ir.access.csv` on 20, `ir.model.access.csv` before), the route type (`jsonrpc` on 19 and 20, `json` before), `user_writeable` against `SELF_WRITEABLE_FIELDS`, `has_access`, the config parameter getters, the `doActionButton` location in JS and the list method names in `preview_list.js`. Ports are one pull request per version; see `CONTRIBUTING.md`.
+20.0 is the reference branch; 16.0 to 19.0 are ported from it, each on its own branch. Version differences are kept in places marked `# PORT:`; find them with `grep -rn "PORT:" .`. They cover, among others: the ACL file (`ir.access.csv` on 20, `ir.model.access.csv` before), the route type (`jsonrpc` on 19 and 20, `json` before), `user_writeable` against `SELF_WRITEABLE_FIELDS`, `has_access`, the config parameter getters, the `doActionButton` location in JS and the list method names in `preview_list.js`. Ports are one pull request per version; see `CONTRIBUTING.md`.
