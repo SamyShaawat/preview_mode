@@ -24,6 +24,18 @@ msgstr "%(first)s و%(last)s"
 
 #. module: preview_mode
 #. odoo-python
+#: code:addons/preview_mode/models/payload.py:0
+msgid "(hidden)"
+msgstr "(مخفي)"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/payload.py:0
+msgid "%s (no access)"
+msgstr "%s (لا تملك صلاحية الوصول)"
+
+#. module: preview_mode
+#. odoo-python
 #: code:addons/preview_mode/models/recorder.py:0
 msgid "%s hidden"
 msgstr "%s مخفي"
