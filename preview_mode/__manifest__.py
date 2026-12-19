@@ -1,7 +1,7 @@
 {
     'name': 'Preview Mode',
     'summary': 'Shows what a button click will create, change or delete, and where, before you confirm it',
-    'version': '16.0.1.1.0',
+    'version': '16.0.1.1.1',
     'category': 'Productivity',
     'author': 'Samy Mostafa Shaawat',
     'website': 'https://github.com/SamyShaawat/preview_mode',
@@ -19,9 +19,10 @@
             'preview_mode/static/tests/tours/**/*',
         ],
     },
-    # The Store shows the first image as the banner and the one ending in
-    # _screenshot as the large screenshot.
+    # The Store shows the first image on the module page and the first one ending in
+    # _screenshot on the listing card: the animated demo (2:1) is both.
     'images': [
+        'static/description/main_screenshot.gif',
         'static/description/banner.png',
         'static/description/main_screenshot.png',
         'static/description/popup-create.png',
