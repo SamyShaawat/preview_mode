@@ -45,14 +45,14 @@ A free, open-source Odoo app (LGPL-3, OCA-style conventions, also listed free on
 
 ## Status (2026-12-19)
 
-All five versions (20.0, 19.0, 18.0, 17.0, 16.0) are ported, merged and tested on their own Odoo, with the Apps Store layout. All five are published on the Odoo Apps Store (2026-12-19). Release tags: `<series>-v1.0.0` on each branch, for example `20.0-v1.0.0` (tags without a release, such as `v1.0.0` or `*-v1.1.x`, are pre-releases); `CHANGELOG.md` lists what is in each. This branch is 16.0, version 1.0.0. 20.0 is the reference. Enterprise: verified on 19, 18 and 17 (`docs/enterprise-verification.md`); not verified on 20 and 16 (no source here). Raw SQL writes are detected by `models/rawwrites.py` (PostgreSQL `pg_stat_xact_user_tables` counters before and after the click; a table that moved without a matching recorder entry, after allowing for ignored models, many2many link tables and foreign key cascades, makes the preview incomplete).
+All five versions (20.0, 19.0, 18.0, 17.0, 16.0) are ported, merged and tested on their own Odoo, with the Apps Store layout. All five are published on the Odoo Apps Store (2026-12-19). Release tags: `<series>-v1.0.0` on each branch, for example `20.0-v1.0.0` (tags without a release, such as `v1.0.0` or `*-v1.1.x`, are pre-releases); `CHANGELOG.md` lists what is in each. This branch is 16.0, version 1.0.0. 20.0 is the reference. Enterprise: verified on 19, 18 and 17 (`docs/enterprise-verification.md`). Docs and the store page name only the versions that were checked and say nothing about the others (owner decision 2026-12-19); never claim a check that was not run. Raw SQL writes are detected by `models/rawwrites.py` (PostgreSQL `pg_stat_xact_user_tables` counters before and after the click; a table that moved without a matching recorder entry, after allowing for ignored models, many2many link tables and foreign key cascades, makes the preview incomplete).
 
 Known gaps: a raw UPDATE on a table the ORM also wrote in the same click is not seen; the timeout only bounds SQL statements; `display_name` of a created record is stored at create time and can be stale; when no visible menu matches a model, Where falls back to the model's description (so a transfer row can show the model name).
 
 ## Open questions for the owner
 
-Whether the toggle may stay top right (systray); Enterprise source for 16.0 and 20.0 to verify there.
+Whether the toggle may stay top right (systray).
 
 ## Status of this branch (16.0)
 
-Ported from 20.0 at e7db8bb, all tests pass on Odoo 16 (`0 failed, 0 error(s) of 95 tests`). Version differences are listed in `docs/developer-guide.md` (grep `PORT:`). Not run on Enterprise 16 (no source). Store page screenshots come from 20.0. Pitfall found on 16: in `patch(obj, name, ...)` `this._super` exists only during the synchronous part of the call, so bind it before any `await` or callback.
+Ported from 20.0 at e7db8bb, all tests pass on Odoo 16 (`0 failed, 0 error(s) of 95 tests`). Version differences are listed in `docs/developer-guide.md` (grep `PORT:`). Store page screenshots come from 20.0. Pitfall found on 16: in `patch(obj, name, ...)` `this._super` exists only during the synchronous part of the call, so bind it before any `await` or callback.
