@@ -1,6 +1,10 @@
 from unittest.mock import patch
 
+import requests
+
 from odoo.tests import HttpCase, new_test_user, tagged
+
+from ..models import guards
 
 
 @tagged('post_install', '-at_install', 'preview_mode')
@@ -31,6 +35,26 @@ class TestPreviewTours(HttpCase):
 
     def test_toggle(self):
         self._tour('preview_mode_toggle')
+
+    def test_blocked_call_opens_the_popup(self):
+        runs = []
+
+        def call(records):
+            runs.append(guards.guarded() is not None)
+            if runs[-1]:
+                requests.get('http://example.invalid')
+
+        with patch.object(type(self.partner), 'preview_mode_test_call', call, create=True), \
+                patch.object(requests.Session, 'send', guards.guarded_send):
+            self.env['ir.ui.view'].create({
+                'name': 'preview_mode.test.partner.call',
+                'model': 'res.partner',
+                'inherit_id': self.env.ref('base.view_partner_form').id,
+                'arch': '''<xpath expr="//sheet" position="before">
+                    <header><button name="preview_mode_test_call" type="object" string="Call Service"/></header></xpath>''',
+            })
+            self._tour('preview_mode_blocked_call')
+        self.assertEqual(runs, [True], 'only the preview may run before the user confirms')
 
     def test_popup_confirm_creates_record_with_toast(self):
         self._tour('preview_mode_confirm')
