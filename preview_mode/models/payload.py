@@ -11,6 +11,7 @@ except ImportError:  # Odoo 16
 
 from .guards import PreviewBlocked, PreviewIncomplete, safe_run
 from .rawwrites import snapshot, unexplained
+from .recorder import HIDDEN
 from .where import candidates, locate
 
 MAX_ROWS = 200
@@ -81,10 +82,33 @@ def _merge(changes):
             first_old = row['fields'].get(label, (old, new))[0]
             row['fields'][label] = (first_old, new)
     for row in by_record.values():
-        row['fields'] = {k: v for k, v in row['fields'].items() if v[0] != v[1]}
+        row['fields'] = {k: v for k, v in row['fields'].items() if v[0] != v[1] or v[0] == HIDDEN}
         if row['kind'] == 'new':
             row['fields'] = {}  # a new record is listed once, not field by field
     return [r for r in by_record.values() if r['kind'] != 'changed' or r['fields']]
+
+
+def _hide_unreadable(env, recorder, merged, timed_out):
+    """Blank what the user may not read: the click can write through sudo, the popup must not show more.
+
+    Must run inside the savepoint, while the records still exist. After a timeout the transaction cannot
+    be queried, so access is unknown: rows then only say what kind of record they are.
+    """
+    cr, uid, context = env.cr, env.uid, env.context  # noqa: F841 - read by _() to pick the language
+    ids = {}
+    for row in merged:
+        if row['kind'] != 'deleted':
+            ids.setdefault(row['model'], []).append(row['res_id'])
+    readable = {(model, i) for model in ids for i in recorder.readable_ids(env[model].browse(ids[model]))}
+    for row in merged:
+        key = (row['model'], row['res_id'])
+        if key in recorder.unreadable or row['kind'] != 'deleted' and key not in readable:
+            description = env[row['model']]._description
+            row['what'] = description if timed_out else _('%s (no access)', description)
+            row['fields'] = {}
+        else:
+            row['fields'] = {label: tuple(_('(hidden)') if v == HIDDEN else v for v in values)
+                             for label, values in row['fields'].items()}
 
 
 def _journal(env, changes):
@@ -211,6 +235,7 @@ def build_preview(env, model, method, res_ids, args, kwargs, label):
         except Exception:  # noqa: BLE001 - the extra view must never break the preview
             journal = []
         merged = _merge(recorder.changes)
+        _hide_unreadable(env, recorder, merged, timed_out)
         # Needs the records, so it runs before the rollback; menus are looked up once per model.
         menus, wheres = {}, []
         for change in merged[:MAX_ROWS]:

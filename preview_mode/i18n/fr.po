@@ -24,6 +24,18 @@ msgstr "%(first)s et %(last)s"
 
 #. module: preview_mode
 #. odoo-python
+#: code:addons/preview_mode/models/payload.py:0
+msgid "(hidden)"
+msgstr "(masqué)"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/payload.py:0
+msgid "%s (no access)"
+msgstr "%s (accès refusé)"
+
+#. module: preview_mode
+#. odoo-python
 #: code:addons/preview_mode/models/recorder.py:0
 msgid "%s hidden"
 msgstr "%s masqués"
