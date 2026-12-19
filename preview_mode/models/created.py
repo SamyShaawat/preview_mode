@@ -9,4 +9,3 @@ class PreviewModeCreated(models.TransientModel):
     token = fields.Char(required=True, index=True)
     model = fields.Char(required=True)
     res_id = fields.Integer(required=True)
-    name = fields.Char()
