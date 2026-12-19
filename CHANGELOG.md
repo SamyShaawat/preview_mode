@@ -4,6 +4,9 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+- A second click while a preview is loading no longer runs for real. On the same page it is ignored; from another tab the module asks first.
+
 ## [1.1.1] - 2026-12-19
 
 ### Changed
