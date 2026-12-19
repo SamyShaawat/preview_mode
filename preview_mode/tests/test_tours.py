@@ -60,8 +60,9 @@ class TestPreviewTours(HttpCase):
         self.assertEqual(runs, [True], 'only the preview may run before the user confirms')
 
     def test_popup_confirm_creates_record_with_toast(self):
+        self.partner.name = 'Tour Partner WH/OUT/00016'
         self._tour('preview_mode_confirm')
-        self.assertEqual(self.env['res.partner'].search_count([('name', '=', 'Tour Partner (copy)')]), 1)
+        self.assertEqual(self.env['res.partner'].search_count([('name', '=', 'Tour Partner WH/OUT/00016 (copy)')]), 1)
 
     def test_confirm_step_keeps_the_button_label(self):
         self.env['ir.ui.view'].create({
