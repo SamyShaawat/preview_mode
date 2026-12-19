@@ -6,6 +6,8 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ### Fixed
 - On a button with an "Are you sure?" step (for example Cancel on a sales order), the popup now shows the button's label. Before, it showed the technical method name, such as `action_cancel`.
+- The "Created" message now also links to records Odoo creates with higher rights, such as the invoice made from a sales order, when you may read them. Records you may not read stay out, and so do their names.
+- The "Created" message no longer lists records that have no name of their own (for example `account.partial.reconcile,2`), and it shows the final name of a record instead of "Draft".
 
 ## [1.0.0] - 2026-12-19
 
