@@ -61,11 +61,31 @@ export const previewService = {
             });
         }
 
+        // Nothing is known about the click: say so and let the user decide; the real run is never silent.
+        function askWithoutPreview(body, run) {
+            return new Promise((resolve) => {
+                dialog.add(ConfirmationDialog, {
+                    title: _t("Preview unavailable"),
+                    body,
+                    confirmLabel: _t("Run without preview"),
+                    confirm: () => resolve(run()),
+                    cancelLabel: _t("Go back"),
+                    cancel: () => resolve(),
+                });
+            });
+        }
+
+        let pending = false; // a preview request is on its way
+
         // Preview one click: `req` = {model, method, ids, args, context, label}; `run(token)` is the real run.
         // Resolves after the user confirms (and run finished) or goes back.
         async function guard(req, run) {
+            if (pending) {
+                return; // an impatient second click: its popup is about to open
+            }
             const { label } = req;
             let result;
+            pending = true;
             try {
                 result = await rpc("/preview_mode/run", {
                     model: req.model,
@@ -76,17 +96,19 @@ export const previewService = {
                     label,
                 });
             } catch (_e) {
-                // The preview itself failed: say so and let the user decide; the real run is never silent.
-                return new Promise((resolve) => {
-                    dialog.add(ConfirmationDialog, {
-                        title: _t("Preview unavailable"),
-                        body: sprintf(_t("The preview could not be built, so nothing is known about what %s will do."), label),
-                        confirmLabel: _t("Run without preview"),
-                        confirm: () => resolve(run()),
-                        cancelLabel: _t("Go back"),
-                        cancel: () => resolve(),
-                    });
-                });
+                return askWithoutPreview(
+                    sprintf(_t("The preview could not be built, so nothing is known about what %s will do."), label),
+                    run
+                );
+            } finally {
+                pending = false;
+            }
+            if (result.busy) {
+                // Another tab of the same user.
+                return askWithoutPreview(
+                    sprintf(_t("Another preview is still running, so nothing is known about what %s will do."), label),
+                    run
+                );
             }
             if (!result.show) {
                 if (result.notice) {

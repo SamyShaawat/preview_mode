@@ -3,24 +3,27 @@
 // PORT: Odoo 16 registers tours with web_tour.tour; 17+ uses registry.category("web_tour.tours").
 import tour from "web_tour.tour";
 
+// PORT: a step without `run` clicks its element on Odoo 16 and 17 (nothing on 18+).
+const noop = () => {};
+
 const toggleOn = [
     { trigger: ".o_preview_toggle:not(.o_preview_on)", run: "click" },
-    { trigger: ".o_preview_toggle.o_preview_on[aria-checked=true]" },
+    { trigger: ".o_preview_toggle.o_preview_on[aria-checked=true]", run: noop },
 ];
 
 tour.register("preview_mode_toggle", { test: true }, [
     ...toggleOn,
     { trigger: ".o_preview_toggle.o_preview_on", run: "click" },
-    { trigger: ".o_preview_toggle:not(.o_preview_on)[aria-checked=false]" },
+    { trigger: ".o_preview_toggle:not(.o_preview_on)[aria-checked=false]", run: noop },
 ]);
 
 tour.register("preview_mode_confirm", { test: true }, [
     ...toggleOn,
     { trigger: "button[name=copy]", run: "click" },
-    { trigger: ".o_preview_mode_dialog .o_preview_group_new .o_preview_record" },
+    { trigger: ".o_preview_mode_dialog .o_preview_group_new .o_preview_record", run: noop },
     { trigger: ".o_preview_mode_dialog .btn-primary:contains(Duplicate Contact)", run: "click" },
     { trigger: ".o_notification:contains(Created) .o_notification_buttons button", run: "click" },
-    { trigger: '.o_form_view:contains("Tour Partner (copy)")' },
+    { trigger: '.o_form_view:contains("Tour Partner (copy)")', run: noop },
 ]);
 
 tour.register("preview_mode_no_popup", { test: true }, [

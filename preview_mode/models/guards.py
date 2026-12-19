@@ -60,7 +60,7 @@ def safe_run(env):
     previous = guarded()  # nested run: the outer preview's guards must stay on
     savepoint = cr.savepoint()
     try:
-        with ChangeRecorder(env.uid) as recorder:
+        with ChangeRecorder(env.uid, env) as recorder:
             # Instance attributes: shadow Cursor.commit/rollback for this cursor only, no class patch.
             cr.commit = _no_commit
             cr.rollback = _no_rollback
@@ -85,6 +85,7 @@ def _guarded_send(send):
         recorder = guarded()
         if recorder is not None:
             host = urlsplit(request.url).hostname or request.url
+            recorder.incomplete = True
             recorder.warnings.append('Blocked a call to %s' % host)
             raise PreviewBlocked(host)
         return send(session, request, **kwargs)
@@ -97,6 +98,7 @@ def _guarded_connect(connect):
     def guarded_connect(self, *args, **kwargs):
         recorder = guarded()
         if recorder is not None:
+            recorder.incomplete = True
             recorder.warnings.append('Blocked a call to %s' % self.host)
             raise PreviewBlocked(self.host)
         return connect(self, *args, **kwargs)

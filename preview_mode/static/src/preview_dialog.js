@@ -116,7 +116,7 @@ export class PreviewDialog extends Component {
         for (const move of p.journal) {
             lines.push(sprintf(_t("Journal entry %s"), move.move));
             for (const l of move.lines) {
-                const amounts = [l.debit, l.credit].map((v) => (v ? v.toFixed(2) : ""));
+                const amounts = [l.debit, l.credit].map((v) => (v ? this.formatAmount(v) : ""));
                 lines.push("    " + [l.account, ...amounts].join("  "));
             }
         }
