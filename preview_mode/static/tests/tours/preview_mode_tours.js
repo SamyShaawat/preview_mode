@@ -19,8 +19,19 @@ registry.category("web_tour.tours").add("preview_mode_confirm", {
         { trigger: "button[name=copy]", run: "click" },
         { trigger: ".o_preview_mode_dialog .o_preview_group_new .o_preview_record" },
         { trigger: ".o_preview_mode_dialog .btn-primary:contains(Duplicate Contact)", run: "click" },
+        // Every link of the message keeps to one line and stays inside it.
+        { trigger: ".o_notification:contains(Created) .o_notification_buttons button", run: () => {
+            const box = document.querySelector(".o_notification").getBoundingClientRect();
+            for (const link of document.querySelectorAll(".o_notification_buttons button")) {
+                const rect = link.getBoundingClientRect();
+                const lines = new Set([...link.querySelector("span").getClientRects()].map((r) => Math.round(r.top)));
+                if (lines.size > 1 || rect.left < box.left || rect.right > box.right) {
+                    throw new Error(`"${link.textContent.trim()}" does not fit on one line`);
+                }
+            }
+        } },
         { trigger: ".o_notification:contains(Created) .o_notification_buttons button", run: "click" },
-        { trigger: '.o_form_view:contains("Tour Partner (copy)")' },
+        { trigger: '.o_form_view:contains("Tour Partner WH/OUT/00016 (copy)")' },
     ],
 });
 
