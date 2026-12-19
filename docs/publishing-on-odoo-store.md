@@ -17,7 +17,7 @@ The repository root holds the community files; the module is the folder `preview
    ```
 
 2. Open `preview_mode/static/description/index.html` in a browser. The Store only keeps resources from `static/description`, canonical YouTube links, Microsoft Teams links and `mailto:` or `skype:` links; other external links are invalidated, and scripts, widgets and modals are not allowed (Vendor Guidelines, Description). The page uses inline styles only and has no links, so nothing is stripped. The support section names the GitHub project as plain text on purpose.
-3. Check the manifest: `license` is `LGPL-3` (an accepted value), there is no `price`, the version starts with the Odoo series (`20.0.1.0.0`), and `images` lists the banner first and one image ending in `_screenshot.png`. Per the upload page, the first image whose name ends in `_screenshot` is shown large. A manifest error unpublishes every module of the repository (Vendor Guidelines, Removal).
+3. Check the manifest: `license` is `LGPL-3` (an accepted value), there is no `price`, the version starts with the Odoo series (`20.0.1.0.0`), and `images` lists the animated `main_screenshot.gif` first (2:1, so the listing card does not crop it) and one image ending in `_screenshot.png`. Per the upload page, the first image whose name ends in `_screenshot` is shown large. A manifest error unpublishes every module of the repository (Vendor Guidelines, Removal).
 
 ## Account and repository access
 
