@@ -342,6 +342,7 @@ class TestPopupAccess(TransactionCase):
         self.assertNotIn('Secret tag', str(payload))
 
     def test_journal_the_user_may_not_read_is_not_shown(self):
+        # Odoo 20 filters line_ids by the user's rights, also from the cache. PORT: check the older versions.
         if 'account.move' not in self.env:
             self.skipTest('account is not installed')
         bill = self.env['account.move'].create({
@@ -350,7 +351,11 @@ class TestPopupAccess(TransactionCase):
         self.assertFalse(bill.with_user(self.user).has_access('read'))
 
         def button(records):
-            records.env['account.move'].sudo().browse(bill.id).action_post()
+            move = records.env['account.move'].sudo().browse(bill.id)
+            move.action_post()
+            records.env.flush_all()
+            # Now in the cache the user's environment shares.
+            move.line_ids.mapped(lambda line: (line.account_id.display_name, line.debit, line.credit))
 
         payload = self._preview(button)
         self.assertEqual(payload['journal'], [])

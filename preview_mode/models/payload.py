@@ -111,21 +111,16 @@ def _hide_unreadable(env, recorder, merged, timed_out):
                              for label, values in row['fields'].items()}
 
 
-def _journal(env, recorder):
+def _journal(env, changes):
     """Debit/credit lines of the journal entries the click creates or posts (only with Accounting).
 
     Must run inside the savepoint, while the lines still exist.
     """
     if 'account.move' not in env:
         return []
-    changes = recorder.changes
     ids = {c.res_id for c in changes if c.model == 'account.move' and c.kind != 'deleted'}
     result = []
-    moves = env['account.move'].browse(ids).exists()
-    # Checked here: what the click loaded through sudo is in the cache, which is read without a check.
-    for move in moves.browse(sorted(recorder.readable_ids(moves))):
-        if len(recorder.readable_ids(move.line_ids)) < len(move.line_ids):
-            continue  # part of an entry would not balance
+    for move in env['account.move'].browse(ids).exists():
         if move.state != 'posted' and not any(c.kind == 'new' and c.res_id == move.id for c in changes):
             continue
         lines = [{'account': line.account_id.display_name or '', 'debit': line.debit, 'credit': line.credit}
@@ -236,7 +231,7 @@ def build_preview(env, model, method, res_ids, args, kwargs, label):
             recorder.incomplete = True
             recorder.warnings.append(timeout_text)
         try:
-            journal = [] if timed_out else _journal(env, recorder)
+            journal = [] if timed_out else _journal(env, recorder.changes)
         except Exception:  # noqa: BLE001 - the extra view must never break the preview
             journal = []
         merged = _merge(recorder.changes)
