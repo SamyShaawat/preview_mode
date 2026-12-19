@@ -4,6 +4,11 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-19
+
+### Changed
+- The Odoo Apps Store thumbnail is now the animated demo instead of a still image. No change to the module itself.
+
 ## [1.1.0] - 2026-12-19
 
 ### Changed

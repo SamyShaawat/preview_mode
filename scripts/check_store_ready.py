@@ -72,8 +72,8 @@ for rel in manifest.get('images', []):
             if not f.read(4).startswith(signatures):
                 fail("manifest images: %s is not PNG, GIF or JPEG" % rel)
 images = manifest.get('images', [])
-if images and os.path.basename(images[0]) != 'banner.png':
-    fail("manifest images: the first image must be banner.png")
+if images and os.path.basename(images[0]) != 'main_screenshot.gif':
+    fail("manifest images: the first image must be main_screenshot.gif (animated thumbnail)")
 if not any(os.path.basename(i).endswith('_screenshot.png') for i in images):
     fail("manifest images: no image ending in _screenshot.png (the Store shows it large)")
 
