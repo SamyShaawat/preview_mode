@@ -18,15 +18,16 @@ Open a quotation with the switch on and click **Confirm**. Instead of confirming
 
 From top to bottom:
 
-- The yellow banner says nothing has been saved yet. The grey line under it says the preview is an estimate.
+- The first line says nothing has been saved yet, and that the preview is an estimate.
+- A red box means the click would fail. A yellow box means part of the effect could not be previewed.
 - One sentence summarises the click ("Confirming will create 1 transfer and update 3 records").
-- **What will happen** has one row per record. **What** is New, Changed or Deleted; for a changed field the old value is struck through, then the new value. **Where** is the menu path where you will find the record, for example `Sales › Orders › Quotations`.
-- If the click creates a journal entry, a Debit/Credit table follows. Emails the click would send are listed as not sent.
+- One row per record, grouped under **Deleted** (red), **New** (green) and **Changed** (blue). Click a heading, or press Enter on it, to fold the group. For a changed field the old value is struck through, then the new value. Next to each record is the menu path where you will find it, for example `Sales › Orders › Quotations`.
+- If the click creates a journal entry, a Debit/Credit table with totals follows. Emails the click would send are listed as not sent.
 - Apps can add their own tables here (see the developer guide).
 
 The footer has three buttons:
 
-- The primary button has the same label as the button you clicked. It runs the click for real.
+- The primary button has the same label as the button you clicked. It runs the click for real. It is red when the click only deletes.
 - **Go back** closes the popup and changes nothing.
 - **Copy** puts the preview on your clipboard as plain text.
 

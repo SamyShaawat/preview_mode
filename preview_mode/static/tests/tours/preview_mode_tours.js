@@ -17,7 +17,7 @@ tour.register("preview_mode_toggle", { test: true }, [
 tour.register("preview_mode_confirm", { test: true }, [
     ...toggleOn,
     { trigger: "button[name=copy]", run: "click" },
-    { trigger: ".o_preview_mode_dialog .o_preview_table" },
+    { trigger: ".o_preview_mode_dialog .o_preview_group_new .o_preview_record" },
     { trigger: ".o_preview_mode_dialog .btn-primary:contains(Duplicate Contact)", run: "click" },
     { trigger: ".o_notification:contains(Created) .o_notification_buttons button", run: "click" },
     { trigger: '.o_form_view:contains("Tour Partner (copy)")' },
