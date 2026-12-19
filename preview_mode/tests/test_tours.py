@@ -60,6 +60,25 @@ class TestPreviewTours(HttpCase):
         self._tour('preview_mode_confirm')
         self.assertEqual(self.env['res.partner'].search_count([('name', '=', 'Tour Partner (copy)')]), 1)
 
+    def test_second_click_opens_one_popup(self):
+        self.env['ir.ui.view'].create({
+            'name': 'preview_mode.test.partner.statusbar',
+            'model': 'res.partner',
+            'inherit_id': self.env.ref('base.view_partner_form').id,
+            'arch': '''<xpath expr="//sheet" position="before">
+                <header><field name="lang" widget="statusbar" options="{'clickable': '1'}"/></header></xpath>''',
+        })
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.partner.lang = 'en_US'
+        self._tour('preview_mode_second_click')
+        self.assertEqual(self.partner.lang, 'en_US')
+
+    def test_busy_preview_asks_before_running(self):
+        payload = {'show': False, 'busy': True}
+        with patch('odoo.addons.preview_mode.controllers.main.build_preview', return_value=payload):
+            self._tour('preview_mode_busy')
+        self.assertFalse(self.env['res.partner'].search([('name', '=', 'Tour Partner (copy)')]))
+
     def test_kill_switch_removes_the_toggle(self):
         self.env['ir.config_parameter'].set_bool('preview_mode.enabled', False)
         self._tour('preview_mode_switched_off')

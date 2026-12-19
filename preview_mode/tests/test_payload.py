@@ -213,7 +213,7 @@ class TestPayload(TransactionCase):
         self._hold_lock(self.env.uid)
         payload = build_preview(self.env, 'res.partner', 'copy', [self.partner.id], [], {}, 'Copy')
         self.assertFalse(payload['show'])
-        self.assertIn('already running', payload['notice'])
+        self.assertTrue(payload['busy'], 'the client must ask before it runs the click')
         self.assertFalse(payload['changes'])
 
     def test_other_users_preview_is_not_blocked(self):

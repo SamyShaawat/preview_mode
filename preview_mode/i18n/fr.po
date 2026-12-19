@@ -161,10 +161,10 @@ msgid ""
 msgstr ""
 
 #. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "A preview is already running. This click ran without a preview."
-msgstr "Un aperçu est déjà en cours. Ce clic a été exécuté sans aperçu."
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_service.js:0
+msgid "Another preview is still running, so nothing is known about what %s will do."
+msgstr "Un autre aperçu est encore en cours, donc l'effet de %s est inconnu."
 
 #. module: preview_mode
 #. odoo-javascript
