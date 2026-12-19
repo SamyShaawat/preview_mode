@@ -1,7 +1,7 @@
 {
     'name': 'Preview Mode',
     'summary': 'Shows what a button click will create, change or delete, and where, before you confirm it',
-    'version': '17.0.1.1.1',
+    'version': '17.0.1.1.2',
     'category': 'Productivity',
     'author': 'Samy Mostafa Shaawat',
     'website': 'https://github.com/SamyShaawat/preview_mode',
