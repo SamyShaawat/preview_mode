@@ -36,8 +36,6 @@ The repository holds one module, the folder `preview_mode/`. Clone the branch fo
 | 17.0 | `17.0` | Released |
 | 16.0 | `16.0` | Released |
 
-Checked with Odoo Enterprise 17.0, 18.0 and 19.0 ([details](docs/enterprise-verification.md)).
-
 ```bash
 git clone --branch 18.0 https://github.com/SamyShaawat/preview_mode.git /path/to/extra-addons/preview_mode
 # odoo.conf: addons_path = ...,/path/to/extra-addons/preview_mode
