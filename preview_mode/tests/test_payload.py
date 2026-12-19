@@ -1,11 +1,14 @@
 from email.message import EmailMessage
 from unittest.mock import patch
 
+import requests
+
 from odoo.exceptions import AccessError, UserError
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
 from odoo.sql_db import db_connect
 
+from ..models import guards
 from ..models.payload import LOCK_NAMESPACE, MAX_ROWS, _noun, _summary, _timeout, build_preview
 from ..models.recorder import ChangeRecorder
 
@@ -59,6 +62,17 @@ class TestPayload(TransactionCase):
             payload = build_preview(self.env, 'res.partner', 'preview_mode_test_button', [self.partner.id], [], {}, 'Go')
         self.assertTrue(payload['incomplete'])
         self.assertTrue(payload['show'])
+
+    def test_payload_blocked_call_is_shown(self):
+        # The button only calls out: without a popup the client would run it for real at once.
+        def button(records):
+            requests.get('http://example.invalid')
+
+        with self._patch(button), patch.object(requests.Session, 'send', guards.guarded_send):
+            payload = build_preview(self.env, 'res.partner', 'preview_mode_test_button', [self.partner.id], [], {}, 'Go')
+        self.assertTrue(payload['show'], payload)
+        self.assertTrue(payload['incomplete'])
+        self.assertIn('example.invalid', payload['warnings'][0]['text'])
 
     def test_payload_email_only_is_shown(self):
         def button(self):
