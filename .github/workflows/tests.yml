@@ -44,6 +44,11 @@ jobs:
           FROM odoo:${{ matrix.odoo }}
           USER root
           ADD https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb /tmp/chrome.deb
+          # PORT: the Odoo 16 image is Debian 11, whose security packages now live in Debian's archive. The archive's
+          # index is past its end date, so that date is not checked; the signatures still are.
+          RUN sed -i -E 's#http://(deb|security)\.debian\.org/debian-security#http://archive.debian.org/debian-security#' \
+                  $(find /etc/apt -name '*.list' -o -name '*.sources') \
+              && echo 'Acquire::Check-Valid-Until "false";' > /etc/apt/apt.conf.d/99archive
           RUN chmod 644 /tmp/chrome.deb && apt-get update \
               && apt-get install -y --no-install-recommends /tmp/chrome.deb python3-websocket \
               && rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
