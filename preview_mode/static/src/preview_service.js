@@ -38,7 +38,13 @@ export const previewService = {
         const original = action.doActionButton.bind(action);
         // Button params carry no visible text, so remember the last clicked button for the label.
         let lastButton = null;
-        document.addEventListener("click", (ev) => (lastButton = ev.target.closest?.("button")), true);
+        // A nameless dialog button (the "Ok" of Odoo's own "Are you sure?") does not replace it.
+        document.addEventListener("click", (ev) => {
+            const button = ev.target.closest?.("button");
+            if (button?.name || !ev.target.closest?.(".modal")) {
+                lastButton = button;
+            }
+        }, true);
 
         async function showCreated(token) {
             const created = await rpc("/preview_mode/created", { token });
