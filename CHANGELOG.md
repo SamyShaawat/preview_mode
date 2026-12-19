@@ -4,6 +4,9 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+- On a button with an "Are you sure?" step (for example Cancel on a sales order), the popup now shows the button's label. Before, it showed the technical method name, such as `action_cancel`.
+
 ## [1.0.0] - 2026-12-19
 
 First release on the Odoo Apps Store. Version numbers restart at 1.0.0 here; the code is the same as pre-release 1.1.2. If you installed a pre-release, upgrade the module by hand once (`-u preview_mode`), because Odoo sees 1.0.0 as older.
