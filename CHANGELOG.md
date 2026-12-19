@@ -4,6 +4,9 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+- A button whose first step is a call to an outside service now opens the popup. Before, its call was blocked in the preview and the click then ran for real without asking.
+
 ## [1.1.1] - 2026-12-19
 
 ### Changed
