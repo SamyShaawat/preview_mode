@@ -28,13 +28,13 @@ It works on every such button in every app, for every internal user. There is no
 
 The repository holds one module, the folder `preview_mode/`. Clone the branch for your Odoo version, add the clone (the repository root, not the module folder) to `addons_path`, update the apps list and install **Preview Mode**. It depends only on `base` and `web`.
 
-| Odoo | Branch | Status | With Odoo Enterprise |
-|---|---|---|---|
-| 20.0 | `20.0` (reference) | Released | Not tested (no Enterprise 20 source) |
-| 19.0 | `19.0` | Released | Tested |
-| 18.0 | `18.0` | Released | Tested |
-| 17.0 | `17.0` | Released | Tested |
-| 16.0 | `16.0` (this branch) | Released | Not tested (no Enterprise 16 source) |
+| Odoo | Branch | Status |
+|---|---|---|
+| 20.0 | `20.0` (reference) | Released |
+| 19.0 | `19.0` | Released |
+| 18.0 | `18.0` | Released |
+| 17.0 | `17.0` | Released |
+| 16.0 | `16.0` (this branch) | Released |
 
 ```bash
 git clone --branch 16.0 https://github.com/SamyShaawat/preview_mode.git /path/to/extra-addons/preview_mode
@@ -116,7 +116,7 @@ Another module can add its own table to the popup by overriding `preview.mode.se
 
 ## Compatibility
 
-This branch is for Odoo 16.0. It targets Community and depends only on `base` and `web`. It has not been run with Odoo Enterprise 16: no 16.0 Enterprise source was available to test, so that check is marked NOT RUN in [docs/enterprise-verification.md](docs/enterprise-verification.md). Python 3.7 syntax is used in the shared Python code; Odoo 16 itself runs on Python 3.8 to 3.12 depending on the host (it was tested here on 3.12).
+This branch is for Odoo 16.0. It targets Community and depends only on `base` and `web`. Python 3.7 syntax is used in the shared Python code; Odoo 16 itself runs on Python 3.8 to 3.12 depending on the host (it was tested here on 3.12).
 
 ## Documentation
 

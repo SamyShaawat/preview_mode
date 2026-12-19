@@ -39,7 +39,7 @@ First release on the Odoo Apps Store. Version numbers restart at 1.0.0 here; the
 
 First release on 16.0, ported from the 20.0 module.
 
-16.0 specifics: delayed writes are recorded through `_write`; the switch template checks `preview_mode.enabled` itself because the Odoo 16 top bar has no `isDisplayed`. Not run on Odoo 16 Enterprise (no source available).
+16.0 specifics: delayed writes are recorded through `_write`; the switch template checks `preview_mode.enabled` itself because the Odoo 16 top bar has no `isDisplayed`.
 
 ### Added
 - Switch in the top bar that turns previews on and off per user.
