@@ -18,6 +18,13 @@ COLUMN_TYPES = ('boolean', 'integer', 'float', 'monetary', 'char', 'text', 'sele
 from .formatting import display_value  # noqa: E402
 
 _local = threading.local()
+# Stands for a value the user may not read; build_preview shows it as a translated text.
+HIDDEN = '\0hidden'
+
+
+def _can_read_field(records, field):
+    # PORT: has_field_access on Odoo 20, _has_field_access on 19, Field.is_accessible on 18.
+    return records.env.su or not field.groups or records.user_has_groups(field.groups)
 
 
 def _can_read(records):
@@ -46,7 +53,12 @@ class Change(NamedTuple):
 class ChangeRecorder:
     """Collects ORM changes made inside the ``with`` block."""
 
-    def __init__(self, uid=None):
+    def __init__(self, uid=None, env=None):
+        if env is not None:
+            # The clicking user's environment: what the click does through sudo must not widen what is shown.
+            # _() finds it here too, so it must not exist as None.
+            self.env = env
+        self.unreadable = set()  # (model, id) of deleted records the user could not read
         self.uid = uid  # the user who clicked; the mail addresses shown are limited to what they may read
         self.changes = []
         self.warnings = []
@@ -67,6 +79,25 @@ class ChangeRecorder:
         _local.recorder = self._previous
         return False
 
+    def _for_user(self, records):
+        env = getattr(self, 'env', None)
+        return records if env is None else records.with_env(env)
+
+    def readable_ids(self, records):
+        """Ids of ``records`` the clicking user may read; what cannot be checked counts as not readable."""
+        records = self._for_user(records)
+        if records.env.su:
+            return set(records.ids)
+        try:
+            # A failing query must not abort the preview's transaction.
+            with records.env.cr.savepoint(flush=False):
+                # PORT: Odoo 18+ has _filtered_access; 16 and 17 need the rights + rules pair.
+                if not records.check_access_rights('read', raise_exception=False):
+                    return set()
+                return set(records._filter_access_rules('read').ids)
+        except Exception:  # noqa: BLE001
+            return set()
+
     @staticmethod
     def _ignored(records):
         return records._transient or records._name in IGNORED_MODELS
@@ -78,7 +109,13 @@ class ChangeRecorder:
         if field.type == 'selection':
             return dict(field._description_selection(record.env)).get(value, '') if value else ''
         if field.type in ('one2many', 'many2many'):
-            return ', '.join(record.env[field.comodel_name].browse(value).mapped('display_name'))
+            targets = record.env[field.comodel_name].browse(value)
+            # Not only for sudo: names loaded through sudo stay in the cache the user's environment reads.
+            readable = self.readable_ids(targets)
+            names = targets.filtered(lambda r: r.id in readable).mapped('display_name')
+            if len(names) < len(targets):
+                names.append(_('%s hidden', len(targets) - len(names)))
+            return ', '.join(names)
         if field.type != 'boolean' and (value is False or value is None):
             return ''
         if field.type in ('float', 'date', 'datetime'):
@@ -194,7 +231,9 @@ class ChangeRecorder:
                 for name in names:
                     before = old.get(rec.id, {}).get(name, '')
                     after = self._text(rec, name, new[rec.id][name])
-                    if before != after:
+                    if before != after and not _can_read_field(self._for_user(rec), rec._fields[name]):
+                        diffs.append((rec._fields[name]._description_string(rec.env), HIDDEN, HIDDEN))
+                    elif before != after:
                         diffs.append((rec._fields[name]._description_string(rec.env), before, after))
                 diffs += [(rec._fields[n]._description_string(rec.env), '', '(changed)') for n in binary]
                 if diffs:
@@ -208,6 +247,8 @@ class ChangeRecorder:
             return
         simple = [f.name for f in records._fields.values()
                   if f.store and not f.compute and f.type not in ('binary', 'one2many', 'many2many', 'properties')]
+        readable = self.readable_ids(records)  # before the delete: afterwards there is nothing to check
+        self.unreadable.update((records._name, i) for i in records.ids if i not in readable)
         for rec in records:
             try:
                 self.deleted_values[(rec._name, rec.id)] = {
