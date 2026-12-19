@@ -102,7 +102,7 @@ All optional. An administrator sets them in Settings > Technical > System Parame
 - Emails are recorded, not sent. Queued `mail.mail` rows are listed too.
 - Outgoing calls through `requests`, `urllib` and `http.client` are blocked and reported.
 - Opening any other database connection (cron, bus) marks the preview incomplete. Post-commit callbacks are dropped.
-- One preview per user at a time (advisory lock). A second one is skipped with a notice.
+- One preview per user at a time (advisory lock). For a second one the module asks before it runs the click without a preview.
 
 ## What it cannot promise
 
