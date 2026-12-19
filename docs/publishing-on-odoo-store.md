@@ -22,8 +22,7 @@ The repository root holds the community files; the module is the folder `preview
 ## Account and repository access
 
 1. Sign in on apps.odoo.com with an Odoo.com account. The upload page says you must sign in to register a repository.
-2. The repository is private today. For a private repository Odoo needs read access: on GitHub, authorize the user `online-odoo` on the repository (Settings > Collaborators). For other hosts use Odoo's public SSH key from `apps.odoo.com/apps/repository-keys`. A public repository needs no access step.
-3. Do not make the repository public for this step unless you want to. Visibility is your decision.
+2. The repository is public, so Odoo needs no access step. If it is ever made private again, Odoo needs read access: on GitHub, authorize the user `online-odoo` on the repository (Settings > Collaborators). For other hosts use Odoo's public SSH key from `apps.odoo.com/apps/repository-keys`.
 
 ## Register the repository
 
