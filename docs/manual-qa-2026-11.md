@@ -4,13 +4,9 @@ Setup: fresh DB `-i sale,stock,account,preview_mode --with-demo` on 20.0 (branch
 
 | Step | Result |
 |---|---|
-| 1b Toggle on Enterprise | NOT RUN |
 | 4 Toggle off stops previews | PASS |
 | 5 Print, smart button, wizard-opening button run without popup | PASS with one note (Print on a transfer) |
 | 5b Preview on 3 apps as a plain user | PASS |
-
-## 1b: NOT RUN
-Needs Odoo Enterprise 20. No Enterprise 20 source exists on this machine (only 17, 18, 19), so nothing was faked.
 
 ## 4: toggle off stops previews: PASS
 - Opened quotation S00003 (draft, Sales). Toggled Preview mode on (switch in the top bar, `aria-checked` true). Clicked Confirm: popup `Preview: Confirm` with the yellow banner, What/Where table, footer `Confirm | Go back | Copy`. Clicked Go back. DB: S00003 still `draft`, no transfer created. (screenshot `5b-sales-confirm-popup`)

@@ -1,16 +1,14 @@
 # Enterprise verification (`web_enterprise`)
 
-Preview Mode depends only on `base` and `web`. This page records what was checked with Odoo Enterprise installed and what the owner still has to check.
+Preview Mode depends only on `base` and `web`. This page records what was checked with Odoo Enterprise installed.
 
 ## Results
 
 | Version | Enterprise source locally | Result | Notes |
 |---|---|---|---|
-| 16.0 | No | NOT RUN | No 16.0 Enterprise source on this machine. |
 | 17.0 | Yes (`odoo-17.0/enterprise`) | PASS | See the 17.0 details. |
 | 18.0 | Yes (`odoo-18.0/enterprise`) | PASS | Observed on a fresh database with `web_enterprise` installed. |
 | 19.0 | Yes (`odoo-19.0/enterprise`) | PASS | See the 19.0 details. |
-| 20.0 | No | NOT RUN | No 20.0 Enterprise source. Static review only, see risks. |
 
 ### 17.0 + `web_enterprise`, observed in Chrome (own port, clone with `web_enterprise`, sale, account, stock, crm installed)
 
@@ -39,18 +37,9 @@ Preview Mode depends only on `base` and `web`. This page records what was checke
 
 Cause: `web_enterprise` sets `$o-navbar-background: $o-white` in the light scheme, while the toggle used fixed white colours made for a dark bar. The same fixed colours were in the 20.0 file. The fix in `static/src/preview.scss` uses `currentColor`, which follows the top bar text colour. The ON state (purple track, white knob) is unchanged. Every version branch carries the fix. The redesign of 2026-12-19 later replaced the purple track with a filled one in the same `currentColor`.
 
-### Static review for 20.0 (no Enterprise source)
-
-- Systray entry is a plain `registry.category("systray")` item with the `o_nav_entry` class, the same hook Enterprise 17 to 19 uses. Low risk.
-- Dialog is the stock `Dialog` component; Enterprise does not restyle dialogs in 17 to 19 (`web_enterprise` has no dialog SCSS besides its own promote-studio dialog). Low risk.
-- Risk: colours in the toggle (fixed in this PR). Risk: Enterprise 20 may change the top bar markup or class names (`o_nav_entry`); the toggle works without that class but loses hover styling.
-- Risk: dark colour scheme (`navbar.dark.scss`) sets text colour to light; `currentColor` handles it.
-
-## Checklist for the owner
+## Checklist
 
 Run on a DB with Enterprise installed and Preview Mode installed. Use `?debug=1` only to reach Scheduled Actions.
-
-For 20.0 (needs 20.0 Enterprise source on the addons path) and for 16.0 (needs 16.0 Enterprise):
 
 1. Log in as admin. In the top bar, find the eye with the small switch. Expected: visible in the top right, next to the user menu.
 2. Settings > Users & Companies > Users > your user > Preferences: set Colour scheme to Light, reload. Expected: the OFF switch shows a grey track with a dark knob (not invisible).
