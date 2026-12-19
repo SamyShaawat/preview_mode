@@ -28,13 +28,15 @@ It works on every such button in every app, for every internal user. There is no
 
 The repository holds one module, the folder `preview_mode/`. Clone the branch for your Odoo version, add the clone (the repository root, not the module folder) to `addons_path`, update the apps list and install **Preview Mode**. It depends only on `base` and `web`.
 
-| Odoo | Branch | Status | With Odoo Enterprise |
-|---|---|---|---|
-| 20.0 | `20.0` (reference) | Released | Not tested (no Enterprise 20 source) |
-| 19.0 | `19.0` (this branch) | Released | Tested |
-| 18.0 | `18.0` | Released | Tested |
-| 17.0 | `17.0` | Released | Tested |
-| 16.0 | `16.0` | Released | Not tested (no Enterprise 16 source) |
+| Odoo | Branch | Status |
+|---|---|---|
+| 20.0 | `20.0` (reference) | Released |
+| 19.0 | `19.0` (this branch) | Released |
+| 18.0 | `18.0` | Released |
+| 17.0 | `17.0` | Released |
+| 16.0 | `16.0` | Released |
+
+Checked with Odoo Enterprise 17.0, 18.0 and 19.0 ([details](docs/enterprise-verification.md)).
 
 ```bash
 git clone --branch 19.0 https://github.com/SamyShaawat/preview_mode.git /path/to/extra-addons/preview_mode
