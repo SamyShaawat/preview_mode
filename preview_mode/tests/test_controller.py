@@ -78,6 +78,25 @@ class TestController(HttpCase):
         partner.display_name = 'res.partner,%s' % partner.id
         self.assertEqual(self.make_jsonrpc_request('/preview_mode/created', {'token': 't4'}), [])
 
+    def test_lines_of_a_new_delivery_not_returned(self):
+        if 'stock.picking' not in self.env:
+            self.skipTest('needs stock')
+        admin = self.env.ref('base.user_admin')
+        env = self.env(user=admin, context={'preview_mode_token': 't6'})
+        picking_type = env['stock.picking.type'].search([('code', '=', 'outgoing')], limit=1)
+        picking = env['stock.picking'].create({
+            'picking_type_id': picking_type.id,
+            'location_id': picking_type.default_location_src_id.id,
+            'location_dest_id': env.ref('stock.stock_location_customers').id})
+        product = self.env['product.product'].create({'name': 'Toast product'})
+        env['stock.move.line'].create({
+            'picking_id': picking.id, 'product_id': product.id,
+            'location_id': picking.location_id.id, 'location_dest_id': picking.location_dest_id.id})
+        self.assertIn('stock.move.line', self.env['preview.mode.created'].search([('token', '=', 't6')]).mapped('model'))
+        self.authenticate('admin', 'admin')
+        models = [r['model'] for r in self.make_jsonrpc_request('/preview_mode/created', {'token': 't6'})]
+        self.assertEqual(models, ['stock.picking'])
+
     def test_name_is_the_one_after_the_click(self):
         admin = self.env.ref('base.user_admin')
         partner = self.env['res.partner'].with_user(admin).with_context(preview_mode_token='t5').create({'name': 'Draft'})
