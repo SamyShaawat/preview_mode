@@ -4,6 +4,8 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-19
+
 ### Changed
 - Redesigned popup: records are grouped under Deleted, New and Changed with an icon, a colour and a count, and each group folds. Old and new values line up in columns, and an empty old value is shown as (empty).
 - Yellow is now used only for warnings and incomplete previews. "Nothing has been saved yet" is a neutral notice.
