@@ -33,7 +33,7 @@ The repository root holds the community files; the module is the folder `preview
    ```
 
    The upload page gives the format `ssh://git@gitServer(:port)/mypath#version` and says to use a colon only before a port number. Whether the suffix is the branch name or the Odoo series is described only by its example (`#9.0`); the branches here are named exactly `16.0` to `20.0`, so both readings give the same result.
-2. Register one URL per version branch you want to list: `#20.0` now, `#19.0` and the others when those ports are merged. Each version is a separate product from 13.0 on (Sales Conditions), and the module name must stay `preview_mode` across versions (Vendor Guidelines, Updates and Versioning).
+2. Register one URL per version branch you want to list: `#16.0`, `#17.0`, `#18.0`, `#19.0` and `#20.0`. All five are registered and published (2026-12-19). Each version is a separate product from 13.0 on (Sales Conditions), and the module name must stay `preview_mode` across versions (Vendor Guidelines, Updates and Versioning).
 3. The upload page does not describe the registration form fields, how the scan is started or its error messages (NOT VERIFIED). A forum thread reports that a false "no icon" error can clear after refreshing the repository a couple of times; treat that as hearsay.
 
 ## What the Store reads from the module
@@ -77,8 +77,8 @@ Screenshots show Odoo 20. When a port lands, retake the screenshots on that vers
 1. Merge the change into the version branch through a pull request.
 2. Raise `version` in `preview_mode/__manifest__.py`. The Vendor Guidelines say each release should have a new version number and that it must rise whenever the database schema changes. Add a `CHANGELOG.md` entry.
 3. If strings changed, re-export the template and update the `.po` files (`odoo-bin i18n export -d <db> -l pot -o preview_mode/i18n/preview_mode.pot preview_mode` on a database where the module is updated), then run `python3 scripts/check_store_ready.py`.
-4. Tag the release (`v1.0.1`). The release workflow builds `dist/preview_mode-<version>.zip` and attaches it to the GitHub release.
-5. How the Store picks up a new commit (automatic rescan or a manual refresh) is NOT VERIFIED on the pages above. After pushing, open the app on apps.odoo.com and check that the version shown matches.
+4. Tag the release with the series and the version (for example `16.0-v1.0.1`). The release workflow builds `dist/preview_mode-<version>.zip` and attaches it to the GitHub release.
+5. How the Store picks up a new commit (automatic rescan or a manual refresh) is NOT VERIFIED on the pages above. The repository list in your Store dashboard (`apps.odoo.com/apps/dashboard/repos`) has a Scan control for each branch. The app page does not show the module version or the scan date, so after a scan check the description and images there.
 
 ## Removing the app
 
