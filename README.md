@@ -5,19 +5,23 @@
 [![tests](https://github.com/SamyShaawat/preview_mode/actions/workflows/tests.yml/badge.svg?branch=20.0)](https://github.com/SamyShaawat/preview_mode/actions/workflows/tests.yml)
 ![License: LGPL-3](https://img.shields.io/badge/license-LGPL--3-blue.svg) ![Odoo 20.0](https://img.shields.io/badge/odoo-20.0-875a7b.svg) [![Support](https://img.shields.io/badge/support-discussions-blue.svg)](SUPPORT.md) [![Security](https://img.shields.io/badge/security-policy-green.svg)](SECURITY.md) [![Contributing](https://img.shields.io/badge/contributing-guide-lightgrey.svg)](CONTRIBUTING.md)
 
-Preview Mode shows what a button click would create, change or delete, and where, before you commit to it. With the switch in the top bar on, a button that changes data opens a popup instead of acting; nothing is saved until you press Confirm.
+Preview Mode shows what a button click would create, change or delete, and where, before you commit to it. With the switch in the top bar on, a button that changes data opens a popup instead of acting; nothing is saved until you run it from the popup.
 
 It works on every such button in every app, for every internal user. There is no per-app or per-user setup.
 
-![Turn on the switch, click Confirm on a quotation, read the preview, confirm, open the created record](docs/images/demo.gif)
+![Turn on the switch, click a button, read the preview, run it, open the new record; then a delivery, a cancelled order and a payment](docs/images/demo.gif)
 
 ## Screenshots
 
-| Confirm a quotation | Post a bill, with the journal entry |
+| Confirm a quotation | Create an invoice |
 |---|---|
-| ![Preview of confirming a quotation](preview_mode/static/description/main_screenshot.png) | ![Debit and credit table with totals](preview_mode/static/description/popup-journal.png) |
-| **A click that would fail** | **Arabic, right to left** |
-| ![Confirming will fail, with the reason](preview_mode/static/description/popup-fails.png) | ![The popup in Arabic](preview_mode/static/description/popup-arabic.png) |
+| ![Preview of confirming a quotation](preview_mode/static/description/main_screenshot.png) | ![Preview of creating an invoice from an order](preview_mode/static/description/popup-create.png) |
+| **Post an invoice, with the journal entry** | **Archive contacts from a list** |
+| ![Debit and credit table with totals](preview_mode/static/description/popup-journal.png) | ![Preview of archiving two contacts](preview_mode/static/description/popup-archive.png) |
+| **A click that would fail** | **The message after a real run** |
+| ![Confirming will fail, with the reason](preview_mode/static/description/popup-fails.png) | ![Green message linking to the new invoice](preview_mode/static/description/toast-created.png) |
+| **Arabic, right to left** | |
+| ![The popup in Arabic](preview_mode/static/description/popup-arabic.png) | |
 
 <details>
 <summary>On a phone</summary>
