@@ -350,6 +350,12 @@ msgid "No"
 msgstr "لا"
 
 #. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "No changes to list."
+msgstr "لا توجد تغييرات لعرضها."
+
+#. module: preview_mode
 #: model:ir.model.fields,field_description:preview_mode.field_res_users__preview_mode_enabled
 #: model:ir.module.module,shortdesc:base.module_preview_mode
 msgid "Preview Mode"
@@ -490,6 +496,12 @@ msgstr "عدد السجلات أكبر من أن يُعاين (%(count)s، ال�
 
 #. module: preview_mode
 #. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "Total"
+msgstr "الإجمالي"
+
+#. module: preview_mode
+#. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_list.js:0
 msgid "Unarchive"
 msgstr "إلغاء الأرشفة"
@@ -498,12 +510,6 @@ msgstr "إلغاء الأرشفة"
 #: model:ir.model,name:preview_mode.model_res_users
 msgid "User"
 msgstr "المستخدم"
-
-#. module: preview_mode
-#. odoo-javascript
-#: code:addons/preview_mode/static/src/preview_dialog.xml:0
-msgid "What"
-msgstr "ماذا"
 
 #. module: preview_mode
 #. odoo-javascript
