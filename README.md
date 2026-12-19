@@ -9,7 +9,7 @@ Preview Mode shows what a button click would create, change or delete, and where
 
 It works on every such button in every app, for every internal user. There is no per-app or per-user setup.
 
-![Turn on the switch, click a button, read the preview, run it, open the new record; then a delivery, a cancelled order and a payment, the same on Community, and Arabic](docs/images/demo.gif)
+![Turn on the switch, click a button, read the preview, run it, open the new record; then a delivery, a cancelled order and a payment, the same on Enterprise, and Arabic](docs/images/demo.gif)
 
 ## Screenshots
 
