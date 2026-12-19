@@ -198,11 +198,12 @@ def build_preview(env, model, method, res_ids, args, kwargs, label):
     if model in UNSAFE_MODELS or model.startswith(UNSAFE_PREFIXES):
         return {'show': False, 'changes': [], 'emails': [], 'warnings': [], 'incomplete': False,
                 'summary': '', 'journal': [], 'sections': []}
-    # One preview at a time per user (CWE-770). The lock lasts until the request's transaction ends; the
-    # client then runs the click normally, exactly as when the preview is switched off.
+    # One preview at a time per user (CWE-770). The lock lasts until the request's
+    # transaction ends.
     env.cr.execute('SELECT pg_try_advisory_xact_lock(%s, %s)', (LOCK_NAMESPACE, env.uid))
     if not env.cr.fetchone()[0]:
-        return {'show': False, 'notice': _('A preview is already running. This click ran without a preview.'),
+        # `busy`: the client asks before it runs the click, it never runs it silently.
+        return {'show': False, 'busy': True,
                 'changes': [], 'emails': [], 'warnings': [], 'incomplete': False, 'summary': '', 'journal': [], 'sections': []}
     warnings = []
     seconds = _timeout(env)
