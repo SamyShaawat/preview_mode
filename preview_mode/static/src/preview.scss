@@ -176,3 +176,18 @@
 @keyframes o_preview_in {
     from { opacity: 0; transform: translateY(0.5rem); }
 }
+// The "Created" message: a link never breaks in the middle. Links wrap as a whole, a very long name ends in "...".
+.o_preview_created {
+    .o_notification_body { display: flex; align-items: baseline; gap: 0.75rem; }
+    .o_notification_content { flex: none; width: auto !important; margin: 0 !important; }
+    .o_notification_buttons {
+        display: flex;
+        flex: 1 1 0 !important;
+        flex-wrap: wrap !important;
+        gap: 0.25rem 0.75rem;
+        width: auto !important;
+        min-width: 0;
+        margin: 0 !important;
+        .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    }
+}
