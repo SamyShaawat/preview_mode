@@ -352,6 +352,12 @@ msgid "No"
 msgstr "Non"
 
 #. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "No changes to list."
+msgstr "Aucun changement à afficher."
+
+#. module: preview_mode
 #: model:ir.model.fields,field_description:preview_mode.field_res_users__preview_mode_enabled
 #: model:ir.module.module,shortdesc:base.module_preview_mode
 msgid "Preview Mode"
@@ -500,6 +506,12 @@ msgstr "Trop d'enregistrements à prévisualiser (%(count)s, limite %(limit)s)."
 
 #. module: preview_mode
 #. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "Total"
+msgstr "Total"
+
+#. module: preview_mode
+#. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_list.js:0
 msgid "Unarchive"
 msgstr "Désarchiver"
@@ -508,12 +520,6 @@ msgstr "Désarchiver"
 #: model:ir.model,name:preview_mode.model_res_users
 msgid "User"
 msgstr "Utilisateur"
-
-#. module: preview_mode
-#. odoo-javascript
-#: code:addons/preview_mode/static/src/preview_dialog.xml:0
-msgid "What"
-msgstr "Quoi"
 
 #. module: preview_mode
 #. odoo-javascript
