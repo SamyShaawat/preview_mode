@@ -22,7 +22,7 @@ registry.category("web_tour.tours").add("preview_mode_confirm", {
     steps: () => [
         ...toggleOn,
         { trigger: "button[name=copy]", run: "click" },
-        { trigger: ".o_preview_mode_dialog .o_preview_table", run: noop },
+        { trigger: ".o_preview_mode_dialog .o_preview_group_new .o_preview_record", run: noop },
         { trigger: ".o_preview_mode_dialog .btn-primary:contains(Duplicate Contact)", run: "click" },
         { trigger: ".o_notification:contains(Created) .o_notification_buttons button", run: "click" },
         { trigger: '.o_form_view:contains("Tour Partner (copy)")', run: noop },

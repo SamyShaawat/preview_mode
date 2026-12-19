@@ -113,7 +113,9 @@ This is the 17.0 branch, ported from 20.0. Version differences are marked `# POR
 - `models/res_users.py`: `SELF_READABLE_FIELDS` / `SELF_WRITEABLE_FIELDS` (20.0: `user_writeable=True`).
 - `models/formatting.py`: `format_datetime(..., dt_format=False)` so datetimes follow the user's language format.
 - `models/rawwrites.py`: `RAW_UPDATE_OK`, the partner rank UPDATE of Accounting.
-- JS: `/** @odoo-module **/` header, `reactive` and `useState` (Owl 2), `rpc` and `user` services, static `props`, `fa fa-eye` icon, `ListController.getStaticActionMenuItems` patch so Archive skips Odoo's question.
+- JS: `/** @odoo-module **/` header, `reactive` and `useState` (Owl 2), `rpc` and `user` services, static `props`, `useRef`, Font Awesome icons, `ListController.getStaticActionMenuItems` patch so Archive skips Odoo's question.
+- `models/ir_http.py`: adds `currency_id` to each company in the session (19 and later have it); the popup reads it from the `company` service for the decimals of the journal table.
+- `static/src/preview.scss`: SCSS variables for borders and light backgrounds, because Bootstrap 5.1 has no CSS variables for them.
 - Tours: `test: true`, `run: () => {}` on check-only steps, `/web#action=...` start URL.
 - Tests: 17.0 field names (`acc_number`, `tax_id`, `detailed_type`, `reversal_move_id`, `groups_id`), `set_param`.
 
