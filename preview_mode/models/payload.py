@@ -11,6 +11,7 @@ except ImportError:  # Odoo 16
 
 from .guards import PreviewBlocked, PreviewIncomplete, safe_run
 from .rawwrites import snapshot, unexplained
+from .recorder import HIDDEN
 from .where import candidates, locate
 
 MAX_ROWS = 200
@@ -94,22 +95,51 @@ def _merge(changes):
             first_old = row['fields'].get(label, (old, new))[0]
             row['fields'][label] = (first_old, new)
     for row in by_record.values():
-        row['fields'] = {k: v for k, v in row['fields'].items() if v[0] != v[1]}
+        row['fields'] = {k: v for k, v in row['fields'].items() if v[0] != v[1] or v[0] == HIDDEN}
         if row['kind'] == 'new':
             row['fields'] = {}  # a new record is listed once, not field by field
     return [r for r in by_record.values() if r['kind'] != 'changed' or r['fields']]
 
 
-def _journal(env, changes):
+def _hide_unreadable(env, recorder, merged, timed_out):
+    """Blank what the user may not read: the click can write through sudo, the popup must not show more.
+
+    Must run inside the savepoint, while the records still exist. After a timeout the transaction cannot
+    be queried, so access is unknown: rows then only say what kind of record they are.
+    """
+    cr, uid, context = env.cr, env.uid, env.context  # noqa: F841 - read by _() to pick the language
+    ids = {}
+    for row in merged:
+        if row['kind'] != 'deleted':
+            ids.setdefault(row['model'], []).append(row['res_id'])
+    readable = {(model, i) for model in ids for i in recorder.readable_ids(env[model].browse(ids[model]))}
+    for row in merged:
+        key = (row['model'], row['res_id'])
+        if key in recorder.unreadable or row['kind'] != 'deleted' and key not in readable:
+            description = env[row['model']]._description
+            row['what'] = description if timed_out else _('%s (no access)', description)
+            row['fields'] = {}
+        else:
+            row['fields'] = {label: tuple(_('(hidden)') if v == HIDDEN else v for v in values)
+                             for label, values in row['fields'].items()}
+
+
+def _journal(env, recorder):
     """Debit/credit lines of the journal entries the click creates or posts (only with Accounting).
 
     Must run inside the savepoint, while the lines still exist.
     """
     if 'account.move' not in env:
         return []
+    changes = recorder.changes
     ids = {c.res_id for c in changes if c.model == 'account.move' and c.kind != 'deleted'}
     result = []
-    for move in env['account.move'].browse(ids).exists():
+    moves = env['account.move'].browse(ids).exists()
+    # PORT: Odoo 20 limits line_ids to what the user may read. Before that, what the click loaded through
+    # sudo is in the cache, which is read without a check.
+    for move in moves.browse(sorted(recorder.readable_ids(moves))):
+        if len(recorder.readable_ids(move.line_ids)) < len(move.line_ids):
+            continue  # part of an entry would not balance
         if move.state != 'posted' and not any(c.kind == 'new' and c.res_id == move.id for c in changes):
             continue
         lines = [{'account': line.account_id.display_name or '', 'debit': line.debit, 'credit': line.credit}
@@ -188,11 +218,12 @@ def build_preview(env, model, method, res_ids, args, kwargs, label):
     if model in UNSAFE_MODELS or model.startswith(UNSAFE_PREFIXES):
         return {'show': False, 'changes': [], 'emails': [], 'warnings': [], 'incomplete': False,
                 'summary': '', 'journal': [], 'sections': []}
-    # One preview at a time per user (CWE-770). The lock lasts until the request's transaction ends; the
-    # client then runs the click normally, exactly as when the preview is switched off.
+    # One preview at a time per user (CWE-770). The lock lasts until the request's
+    # transaction ends.
     env.cr.execute('SELECT pg_try_advisory_xact_lock(%s, %s)', (LOCK_NAMESPACE, env.uid))
     if not env.cr.fetchone()[0]:
-        return {'show': False, 'notice': _('A preview is already running. This click ran without a preview.'),
+        # `busy`: the client asks before it runs the click, it never runs it silently.
+        return {'show': False, 'busy': True,
                 'changes': [], 'emails': [], 'warnings': [], 'incomplete': False, 'summary': '', 'journal': [], 'sections': []}
     warnings = []
     seconds = _timeout(env)
@@ -221,10 +252,11 @@ def build_preview(env, model, method, res_ids, args, kwargs, label):
             recorder.incomplete = True
             recorder.warnings.append(timeout_text)
         try:
-            journal = [] if timed_out else _journal(env, recorder.changes)
+            journal = [] if timed_out else _journal(env, recorder)
         except Exception:  # noqa: BLE001 - the extra view must never break the preview
             journal = []
         merged = _merge(recorder.changes)
+        _hide_unreadable(env, recorder, merged, timed_out)
         # Needs the records, so it runs before the rollback; menus are looked up once per model.
         menus, wheres = {}, []
         for change in merged[:MAX_ROWS]:

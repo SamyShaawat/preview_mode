@@ -38,20 +38,35 @@ jobs:
       - uses: actions/checkout@v7
       - name: Store-readiness checks (manifest, icon, images, description page, i18n)
         run: python3 scripts/check_store_ready.py
-      - name: Pull the official Odoo image
-        run: docker pull odoo:${{ matrix.odoo }}
+      - name: Build the test image (official Odoo image, Chrome and websocket-client for the browser tours)
+        run: |
+          docker build --pull -t odoo-tours - <<'EOF'
+          FROM odoo:${{ matrix.odoo }}
+          USER root
+          ADD https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb /tmp/chrome.deb
+          RUN chmod 644 /tmp/chrome.deb && apt-get update \
+              && apt-get install -y --no-install-recommends /tmp/chrome.deb python3-websocket \
+              && rm -rf /tmp/chrome.deb /var/lib/apt/lists/*
+          USER odoo
+          EOF
       - name: Install the module and run its tests
         run: |
-          # `mail` is installed so the mail-queue test runs instead of skipping.
           # Odoo exits 0 even when tests fail, so the log is checked too.
-          docker run --rm --network host \
-            -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
-            -v "$GITHUB_WORKSPACE":/mnt/extra-addons:ro \
-            odoo:${{ matrix.odoo }} odoo \
-            -d test -i mail,preview_mode --without-demo=all \
-            --test-tags /preview_mode --http-port=8069 \
-            --stop-after-init 2>&1 | tee odoo.log
-          test "${PIPESTATUS[0]}" -eq 0
-          grep -E "[0-9]+ failed, [0-9]+ error" odoo.log
-          # ERROR lines are expected (timeout test), only the summary counts matter.
-          ! grep -E "[1-9][0-9]* failed|, [1-9][0-9]* error\(s\)" odoo.log
+          run_tests() {  # <database> <modules>
+            docker run --rm --network host --shm-size=1g \
+              -e HOST=127.0.0.1 -e USER=odoo -e PASSWORD=odoo \
+              -v "$GITHUB_WORKSPACE":/mnt/extra-addons:ro \
+              odoo-tours odoo \
+              -d "$1" -i "$2" --without-demo=all \
+              --test-tags /preview_mode --http-port=8069 \
+              --stop-after-init 2>&1 | tee "$1.log"
+            test "${PIPESTATUS[0]}" -eq 0
+            grep -E "[0-9]+ failed, [0-9]+ error" "$1.log"
+            # ERROR lines are expected (timeout test), only the summary counts matter.
+            ! grep -E "[1-9][0-9]* failed|, [1-9][0-9]* error\(s\)" "$1.log"
+          }
+          # Few apps: the module needs only `base` and `web` (`mail` is there for the mail-queue test).
+          run_tests few_apps mail,preview_mode
+          # With the apps the other tests need: here nothing may be skipped, browser tours included.
+          run_tests all_apps mail,account,sale,stock,preview_mode
+          ! grep -E "preview_mode.*: skipped Test" all_apps.log

@@ -90,6 +90,7 @@ class TestGuards(TransactionCase):
             with self.assertRaises(PreviewBlocked):
                 requests.get('http://example.invalid')
         self.assertTrue(any('example.invalid' in w for w in rec.warnings))
+        self.assertTrue(rec.incomplete)
 
     def test_urllib_and_http_client_blocked(self):
         # Same as above: the framework may replace these, so restore the installed guard.
@@ -100,6 +101,7 @@ class TestGuards(TransactionCase):
                 with self.assertRaises(PreviewBlocked):
                     http.client.HTTPSConnection('example.invalid').request('GET', '/')
             self.assertEqual(sum('example.invalid' in w for w in rec.warnings), 2)
+            self.assertTrue(rec.incomplete)
             # Inert outside a preview and in other threads: the real connect runs (and fails on DNS).
             conn = http.client.HTTPConnection('example.invalid')
             with self.assertRaises(OSError):
