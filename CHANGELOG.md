@@ -4,6 +4,9 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+- The popup no longer shows names and values of records or fields you may not read, when a button changes them with higher rights. The change is still counted, as "(no access)" or "(hidden)".
+
 ## [1.1.1] - 2026-12-19
 
 ### Changed

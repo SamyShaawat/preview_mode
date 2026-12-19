@@ -286,6 +286,90 @@ class TestQueuedMailScope(TransactionCase):
 
 
 @tagged('post_install', '-at_install')
+class TestPopupAccess(TransactionCase):
+    """A button that writes through sudo must not show the user what they may not read."""
+
+    def setUp(self):
+        super().setUp()
+        self.user = new_test_user(self.env, 'pm_access', groups='base.group_user')
+        self.partner = self.env['res.partner'].create({'name': 'Access Co', 'ref': 'old-ref'})
+        self.param = self.env['ir.config_parameter'].create({'key': 'pm.access.secret', 'value': 'old-secret'})
+
+    def _preview(self, button, user=None):
+        with patch.object(type(self.partner), 'preview_mode_test_button', button, create=True):
+            return build_preview(self.env(user=user or self.user), 'res.partner', 'preview_mode_test_button',
+                                 [self.partner.id], [], {}, 'Go')
+
+    def test_unreadable_records_are_counted_but_not_shown(self):
+        def button(records):
+            params = records.env['ir.config_parameter'].sudo()
+            params.create({'key': 'pm.access.created', 'value': 'new-secret'})
+            params.search([('key', '=', 'pm.access.secret')]).write({'value': 'new-secret'})
+
+        payload = self._preview(button)
+        self.assertEqual({c['kind'] for c in payload['changes']}, {'new', 'changed'}, payload)
+        self.assertTrue(all('(no access)' in c['what'] and not c['fields'] for c in payload['changes']), payload)
+        self.assertNotIn('secret', str(payload))
+        self.assertNotIn('pm.access', str(payload))
+
+    def test_unreadable_deleted_record_is_not_shown(self):
+        payload = self._preview(lambda records: records.env['ir.config_parameter'].sudo().search(
+            [('key', '=', 'pm.access.secret')]).unlink())
+        self.assertEqual([c['kind'] for c in payload['changes']], ['deleted'], payload)
+        self.assertNotIn('pm.access', str(payload))
+
+    def test_field_the_user_may_not_read_is_hidden(self):
+        with patch.object(type(self.partner)._fields['ref'], 'groups', 'base.group_system'):
+            payload = self._preview(lambda records: records.sudo().write({'ref': 'new-ref', 'name': 'Access Ltd'}))
+        fields = {f['label']: (f['old'], f['new']) for f in payload['changes'][0]['fields']}
+        self.assertIn(('(hidden)', '(hidden)'), fields.values(), payload)
+        self.assertIn(('Access Co', 'Access Ltd'), fields.values(), payload)
+        self.assertNotIn('-ref', str(payload))
+
+    def test_names_loaded_through_sudo_are_hidden(self):
+        tags = self.env['res.partner.category'].create([{'name': 'Open tag'}, {'name': 'Secret tag'}])
+        # No group: it restricts everyone. PORT: ir.rule with domain_force on 16 to 19.
+        self.env['ir.access'].create({
+            'name': 'pm', 'model_id': self.env['ir.model']._get_id('res.partner.category'),
+            'operation': 'r', 'domain': "[('name', '!=', 'Secret tag')]"})
+
+        def button(records):
+            tags.sudo().mapped('display_name')  # now in the cache the user's environment shares
+            records.sudo().write({'category_id': [(6, 0, tags.ids)]})
+
+        payload = self._preview(button)
+        self.assertIn('Open tag, 1 hidden', str(payload['changes']), payload)
+        self.assertNotIn('Secret tag', str(payload))
+
+    def test_journal_the_user_may_not_read_is_not_shown(self):
+        if 'account.move' not in self.env:
+            self.skipTest('account is not installed')
+        bill = self.env['account.move'].create({
+            'move_type': 'in_invoice', 'partner_id': self.partner.id, 'invoice_date': '2026-01-01',
+            'invoice_line_ids': [(0, 0, {'name': 'Item', 'quantity': 1, 'price_unit': 4321})]})
+        self.assertFalse(bill.with_user(self.user).has_access('read'))
+
+        def button(records):
+            records.env['account.move'].sudo().browse(bill.id).action_post()
+
+        payload = self._preview(button)
+        self.assertEqual(payload['journal'], [])
+        self.assertTrue(payload['changes'], payload)
+        self.assertNotIn('4,321', str(payload))
+
+    def test_readable_records_are_shown_in_full(self):
+        def button(records):
+            records.env['ir.config_parameter'].sudo().search([('key', '=', 'pm.access.secret')]).write({'value': 'x'})
+            records.sudo().write({'name': 'Access Ltd'})
+
+        admin = self._preview(button, self.env.ref('base.user_admin'))
+        self.assertIn('pm.access.secret', str(admin))
+        self.assertNotIn('no access', str(admin))
+        plain = [c for c in self._preview(button)['changes'] if c['fields']]
+        self.assertEqual([c['what'] for c in plain], ['Access Ltd'], plain)
+
+
+@tagged('post_install', '-at_install')
 class TestSections(TransactionCase):
     """The extension point: a module overrides preview.mode.section._preview_sections."""
 

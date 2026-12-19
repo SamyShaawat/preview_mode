@@ -1,4 +1,6 @@
-from odoo.tests import HttpCase, tagged
+from unittest.mock import patch
+
+from odoo.tests import HttpCase, new_test_user, tagged
 
 
 @tagged('post_install', '-at_install', 'preview_mode')
@@ -23,9 +25,9 @@ class TestPreviewTours(HttpCase):
                 </header></xpath>''',
         })
 
-    def _tour(self, name):
+    def _tour(self, name, login='admin'):
         url = '/odoo/action-base.action_partner_form/%d' % self.partner.id
-        self.start_tour(url, name, login='admin')
+        self.start_tour(url, name, login=login)
 
     def test_toggle(self):
         self._tour('preview_mode_toggle')
@@ -41,3 +43,12 @@ class TestPreviewTours(HttpCase):
 
     def test_no_change_click_has_no_popup(self):
         self._tour('preview_mode_no_popup')
+
+    def test_popup_hides_what_the_user_may_not_read(self):
+        new_test_user(self.env, 'pm_tour_user', groups='base.group_user')
+
+        def button(records, default=None):
+            records.env['ir.config_parameter'].sudo().create({'key': 'pm.tour.secret', 'value': 'x'})
+
+        with patch.object(type(self.partner), 'copy', button):
+            self._tour('preview_mode_no_access', login='pm_tour_user')
