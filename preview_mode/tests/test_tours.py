@@ -60,6 +60,17 @@ class TestPreviewTours(HttpCase):
         self._tour('preview_mode_confirm')
         self.assertEqual(self.env['res.partner'].search_count([('name', '=', 'Tour Partner (copy)')]), 1)
 
+    def test_confirm_step_keeps_the_button_label(self):
+        self.env['ir.ui.view'].create({
+            'name': 'preview_mode.test.partner.confirm',
+            'model': 'res.partner',
+            'inherit_id': self.env.ref('base.view_partner_form').id,
+            'arch': '''<xpath expr="//sheet" position="before">
+                <header><button name="action_archive" type="object" string="Retire Contact" confirm="Are you sure?"/></header></xpath>''',
+        })
+        self._tour('preview_mode_confirm_step')
+        self.assertTrue(self.partner.active)
+
     def test_second_click_opens_one_popup(self):
         self.env['ir.ui.view'].create({
             'name': 'preview_mode.test.partner.statusbar',
