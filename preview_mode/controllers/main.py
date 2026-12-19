@@ -14,6 +14,15 @@ def _is_child_model(model):
     return any(f.type == 'many2one' and f.required and f.ondelete == 'cascade' for f in model._fields.values())
 
 
+def _link_name(record):
+    """The name the user sees, or None when the record has none (Odoo then shows "model,id")."""
+    try:
+        name = record.display_name
+    except AccessError:  # a name built from a record the user may not read
+        return None
+    return None if name == '%s,%s' % (record._name, record.id) else name
+
+
 class PreviewModeController(Controller):
     # Never readonly: the preview needs a savepoint on a writable cursor.
 
@@ -28,16 +37,16 @@ class PreviewModeController(Controller):
             ('token', '=', token), ('create_uid', '=', request.env.uid)])
         env = request.env
         # A deleted record (empty recordset) would pass the access check, so require it to exist.
-        rows_shown = rows.browse()
+        result = []
         for row in rows:
             rec = env[row.model].browse(row.res_id).exists() if row.model in env else None
-            if rec and not _is_child_model(rec) and _can_read(rec):
-                rows_shown |= row
-        result = [{
-            'model': row.model,
-            'res_id': row.res_id,
-            'name': row.name,
-            'menu_path': locate(request.env, row.model, row.res_id),
-        } for row in rows_shown]
+            name = _link_name(rec) if rec and not _is_child_model(rec) and _can_read(rec) else None
+            if name:
+                result.append({
+                    'model': row.model,
+                    'res_id': row.res_id,
+                    'name': name,
+                    'menu_path': locate(env, row.model, row.res_id),
+                })
         rows.unlink()
         return result

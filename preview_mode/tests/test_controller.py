@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from odoo.exceptions import AccessError
 from odoo.tests.common import HttpCase, new_test_user, tagged
 
@@ -46,27 +48,51 @@ class TestController(HttpCase):
         self.assertEqual((fields[0]['old'], fields[0]['new']), ('Before Co', 'After Co'))
         self.assertEqual(partner.name, 'Before Co')
 
-    def test_sudo_create_not_recorded(self):
+    def test_sudo_create_returned_when_the_user_may_read_it(self):
+        # Odoo creates an invoice from a sales order through sudo.
+        user = new_test_user(self.env, 'preview_sudo', password='preview_sudo', groups='base.group_user')
+        env = self.env(user=user, context={'preview_mode_token': 't2'})
+        env['res.partner'].sudo().create({'name': 'Made by sudo'})
+        env['ir.config_parameter'].sudo().create({'key': 'preview_mode.sudo_secret', 'value': 'x'})
+        rows = self.env['preview.mode.created'].search([('token', '=', 't2')])
+        self.assertNotIn('preview_mode.sudo_secret', str(rows.read()), 'the user can read these rows')
+        self.authenticate('preview_sudo', 'preview_sudo')
+        result = self.make_jsonrpc_request('/preview_mode/created', {'token': 't2'})
+        self.assertEqual([r['name'] for r in result], ['Made by sudo'])
+
+    def test_record_without_a_name_not_returned(self):
+        # Its display name is only "model,id", like a partial reconcile of Accounting.
         admin = self.env.ref('base.user_admin')
-        self.env['res.partner'].with_user(admin).with_context(preview_mode_token='t2').sudo().create({'name': 'Hidden'})
-        self.assertFalse(self.env['preview.mode.created'].search([('token', '=', 't2')]))
+        partner = self.env['res.partner'].with_user(admin).with_context(preview_mode_token='t4').create({'name': 'P'})
+        self.authenticate('admin', 'admin')
+        with patch.object(type(partner), '_compute_display_name', lambda recs: [
+                rec.update({'display_name': '%s,%s' % (rec._name, rec.id)}) for rec in recs]):
+            self.assertEqual(self.make_jsonrpc_request('/preview_mode/created', {'token': 't4'}), [])
+
+    def test_name_is_the_one_after_the_click(self):
+        admin = self.env.ref('base.user_admin')
+        partner = self.env['res.partner'].with_user(admin).with_context(preview_mode_token='t5').create({'name': 'Draft'})
+        partner.name = 'Final'
+        self.authenticate('admin', 'admin')
+        result = self.make_jsonrpc_request('/preview_mode/created', {'token': 't5'})
+        self.assertEqual([r['name'] for r in result], ['Final'])
 
     def test_unreadable_record_not_returned(self):
         user = new_test_user(self.env, 'preview_reader', password='preview_reader', groups='base.group_user')
         param = self.env['ir.config_parameter'].create({'key': 'preview_mode.secret', 'value': 'x'})
         Created = self.env['preview.mode.created'].with_user(user)
-        Created.create({'token': 't3', 'model': 'ir.config_parameter', 'res_id': param.id, 'name': 'secret'})
-        Created.create({'token': 't3', 'model': 'res.partner', 'res_id': user.partner_id.id, 'name': 'Mine'})
+        Created.create({'token': 't3', 'model': 'ir.config_parameter', 'res_id': param.id})
+        Created.create({'token': 't3', 'model': 'res.partner', 'res_id': user.partner_id.id})
         self.authenticate('preview_reader', 'preview_reader')
         result = self.make_jsonrpc_request('/preview_mode/created', {'token': 't3'})
-        self.assertEqual([r['name'] for r in result], ['Mine'])
+        self.assertEqual([r['name'] for r in result], [user.partner_id.name])
         self.assertFalse(self.env['preview.mode.created'].search([('token', '=', 't3')]))
 
     def _two_users_with_rows(self, token):
         user_a = new_test_user(self.env, 'preview_iso_a', password='preview_iso_a', groups='base.group_user')
         user_b = new_test_user(self.env, 'preview_iso_b', password='preview_iso_b', groups='base.group_user')
         self.env['preview.mode.created'].with_user(user_a).create({
-            'token': token, 'model': 'res.partner', 'res_id': user_a.partner_id.id, 'name': 'A made'})
+            'token': token, 'model': 'res.partner', 'res_id': user_a.partner_id.id})
         # sudo only in the test, to see the rows regardless of ACL.
         rows_a = self.env['preview.mode.created'].sudo().search([('token', '=', token)])
         self.assertEqual(len(rows_a), 1)
@@ -83,18 +109,18 @@ class TestController(HttpCase):
         Created = self.env['preview.mode.created'].with_user(user_b)
         self.assertFalse(Created.search([('token', '=', 'iso2')]))
         with self.assertRaises(AccessError):
-            Created.browse(rows_a.ids).read(['name'])
+            Created.browse(rows_a.ids).read(['res_id'])
         with self.assertRaises(AccessError):
             Created.browse(rows_a.ids).unlink()
         with self.assertRaises(AccessError):
-            Created.browse(rows_a.ids).write({'name': 'hijacked'})
-        self.assertEqual(rows_a.name, 'A made')
+            Created.browse(rows_a.ids).write({'res_id': 1})
+        self.assertEqual(rows_a.res_id, user_a.partner_id.id)
 
     def test_owner_gets_own_records_and_rows_removed(self):
         user_a, user_b, rows_a = self._two_users_with_rows('iso3')
         self.authenticate('preview_iso_a', 'preview_iso_a')
         result = self.make_jsonrpc_request('/preview_mode/created', {'token': 'iso3'})
-        self.assertEqual([r['name'] for r in result], ['A made'])
+        self.assertEqual([r['name'] for r in result], [user_a.partner_id.name])
         self.assertFalse(rows_a.exists())
 
     def test_kill_switch_hides_the_toggle_in_session_info(self):
