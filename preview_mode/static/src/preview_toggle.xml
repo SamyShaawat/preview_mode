@@ -6,8 +6,9 @@
                 t-att-aria-checked="this.state.enabled ? 'true' : 'false'"
                 title="Preview mode: see what a button will do before it does it"
                 aria-label="Preview mode" t-on-click="this.preview.toggle">
-            <!-- PORT: Odoo 16 to 19 use the Font Awesome eye; Odoo 20 uses an Odoo icon. -->
-            <i class="fa fa-eye o_preview_icon" role="presentation"/>
+            <!-- PORT: Odoo 16 to 19 use fa-eye and fa-eye-slash; 20 uses Odoo icons. -->
+            <i class="fa fa-lg o_preview_icon" t-att-class="this.state.enabled ? 'fa-eye' : 'fa-eye-slash'" role="presentation"/>
+            <span t-if="this.state.enabled" class="o_preview_label d-none d-lg-inline" aria-hidden="true">Preview mode</span>
             <span class="o_preview_track" aria-hidden="true"><span class="o_preview_knob"/></span>
         </button>
     </t>

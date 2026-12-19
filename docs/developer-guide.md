@@ -108,7 +108,7 @@ This is the 19.0 branch, ported from 20.0. Differences are kept in places marked
 - `security/ir.model.access.csv` (20.0 has `ir.access.csv`) plus a record rule in `security/preview_mode_security.xml`, because the 20.0 ACL file carries the "own rows" domain.
 - `res_users.py`: `preview_mode_enabled` is listed in `SELF_READABLE_FIELDS` / `SELF_WRITEABLE_FIELDS` (20.0: `user_writeable=True`).
 - `payload.py`: `get_param` instead of `get_str/get_int/get_float/get_bool`. `preview_mode.enabled` is the text `False` to switch off (19.0 deletes a parameter set to a falsy value, so a real boolean would turn the switch back on).
-- JS: `reactive` and `useState` (Owl 2) instead of `proxy`; `static props` instead of `useProps`; the toggle icon is Font Awesome (`fa fa-eye`).
+- JS: `reactive` and `useState` (Owl 2) instead of `proxy`; `useRef` instead of `signal.ref`; `static props` instead of `useProps`; icons are Font Awesome (`fa fa-eye`) instead of Odoo icons (`data-icon`).
 - Tests use `acc_number` on `res.partner.bank` (20.0: `account_number`).
 - Same on both: route type `jsonrpc`, `has_access`, `doActionButton` in `action_service.js`'s returned object, `_toggleArchive` / `_deleteRecords` in `preview_list.js`.
 

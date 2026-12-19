@@ -9,6 +9,21 @@ Preview Mode shows what a button click would create, change or delete, and where
 
 It works on every such button in every app, for every internal user. There is no per-app or per-user setup.
 
+![Turn on the switch, click Confirm on a quotation, read the preview, confirm, open the created record](docs/images/demo.gif)
+
+## Screenshots
+
+| Confirm a quotation | Post a bill, with the journal entry |
+|---|---|
+| ![Preview of confirming a quotation](preview_mode/static/description/main_screenshot.png) | ![Debit and credit table with totals](preview_mode/static/description/popup-journal.png) |
+| **A click that would fail** | **Arabic, right to left** |
+| ![Confirming will fail, with the reason](preview_mode/static/description/popup-fails.png) | ![The popup in Arabic](preview_mode/static/description/popup-arabic.png) |
+
+<details>
+<summary>On a phone</summary>
+<img src="docs/images/popup-mobile.png" alt="The popup on a phone screen" width="300">
+</details>
+
 ## Install
 
 The repository holds one module, the folder `preview_mode/`. Clone the branch for your Odoo version, add the clone (the repository root, not the module folder) to `addons_path`, update the apps list and install **Preview Mode**. It depends only on `base` and `web`.
@@ -34,7 +49,7 @@ Without git, download `preview_mode-<version>.zip` from the [Releases](https://g
 
 1. Click the eye switch in the top bar. It stays on until you click it again, and Odoo remembers it per user.
 2. Click a button that changes data, for example Confirm on a quotation or Post on an invoice.
-3. A popup titled `Preview: <button name>` lists the changes. **What** is New, Changed (old value struck through, then the new one) or Deleted. **Where** is the Odoo menu path, for example `Sales › Orders › Quotations`. A click that creates a journal entry also gets a Debit/Credit table.
+3. A popup titled `Preview: <button name>` groups the changes under Deleted (red), New (green) and Changed (blue, old value struck through, then the new one). Click a heading to fold its group. Each record shows where it lives, as the Odoo menu path, for example `Sales › Orders › Quotations`. A click that creates a journal entry also gets a Debit/Credit table with totals.
 4. Press the primary button (it has the same label as the button you clicked) to run it for real, or **Go back** to leave everything untouched. **Copy** puts the preview on the clipboard as text.
 5. After a real run, a notification links to the records that were created.
 
