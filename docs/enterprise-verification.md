@@ -25,7 +25,7 @@ Preview Mode depends only on `base` and `web`. This page records what was checke
 | Toggle OFF state on the white Enterprise top bar (light scheme) | FAIL before the fix: white knob on a white-ish track, only the eye was visible. |
 | Same, with `currentColor` colours (this PR) | PASS: grey track and dark knob visible, checked by injecting the new CSS into the page. |
 
-Cause: `web_enterprise` sets `$o-navbar-background: $o-white` in the light scheme, while the toggle used fixed white colours made for a dark bar. The same fixed colours were in the 20.0 file. The fix in `static/src/preview.scss` uses `currentColor`, which follows the top bar text colour. The ON state (purple track, white knob) is unchanged. The 19.0 branch was not touched; it has the same SCSS and needs the same fix when ports are ordered.
+Cause: `web_enterprise` sets `$o-navbar-background: $o-white` in the light scheme, while the toggle used fixed white colours made for a dark bar. The same fixed colours were in the 20.0 file. The fix in `static/src/preview.scss` uses `currentColor`, which follows the top bar text colour. The ON state (purple track, white knob) is unchanged. Every version branch carries the fix. The redesign of 2026-12-19 later replaced the purple track with a filled one in the same `currentColor`.
 
 ### Static review for 20.0 (no Enterprise source)
 
@@ -43,8 +43,8 @@ For 20.0 (needs 20.0 Enterprise source on the addons path) and for 16.0 (needs 1
 1. Log in as admin. In the top bar, find the eye with the small switch. Expected: visible in the top right, next to the user menu.
 2. Settings > Users & Companies > Users > your user > Preferences: set Colour scheme to Light, reload. Expected: the OFF switch shows a grey track with a dark knob (not invisible).
 3. Same with Colour scheme Dark. Expected: light knob visible.
-4. Click the switch. Expected: purple track, white knob, tooltip stays. Reload the page. Expected: still on.
-5. Settings > Technical > Scheduled Actions > open any action > Run Manually (button). Expected: popup `Preview: Run Manually`, yellow banner, buttons `Run Manually` and `Go back`, nothing clipped, long text wraps.
+4. Click the switch. Expected: filled track with the knob on the other side, an open eye and the label "Preview mode" (label on wide screens only), tooltip stays. Reload the page. Expected: still on.
+5. Settings > Technical > Scheduled Actions > open any action > Run Manually (button). Expected: popup `Preview: Run Manually`, neutral "This is a preview" notice (yellow only for warnings), buttons `Run Manually` and `Go back`, nothing clipped, long text wraps.
 6. Resize the window to phone width. Expected: popup fits, footer buttons visible, body scrolls.
 7. Open the browser console. Expected: no red errors while doing steps 1 to 6.
 8. Switch the language to Arabic. Expected: the knob slides from the right side and the popup mirrors.
