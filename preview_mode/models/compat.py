@@ -17,6 +17,19 @@ def has_access(records, operation):
     return True
 
 
+def filter_readable(records):
+    """The subset of ``records`` the user may read."""
+    # PORT: Odoo 18+ has _filtered_access; 16 and 17 need the rights + rules pair.
+    if not records.check_access_rights('read', raise_exception=False):
+        return records.browse()
+    return records._filter_access_rules('read')
+
+
+def can_read_field(records, field):
+    # PORT: has_field_access on Odoo 20, _has_field_access on 19, Field.is_accessible on 18.
+    return records.env.su or not field.groups or records.user_has_groups(field.groups)
+
+
 def param_float(env, key):
     # PORT: Odoo 20 has get_float; on 16 to 19 get_param returns text, or False when unset.
     try:
