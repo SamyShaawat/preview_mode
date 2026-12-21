@@ -48,9 +48,11 @@ class PreviewModeController(Controller):
     # Never readonly: the preview needs a savepoint on a writable cursor.
 
     @route('/preview_mode/run', type=RPC, auth='user')
-    def preview_mode_run(self, model, method, res_ids, args=None, kwargs=None, label=''):
+    def preview_mode_run(self, model, method, res_ids, args=None, kwargs=None, label='', direct=False,
+                         view_id=None):
         # The request's own env and rights, never sudo.
-        return build_preview(request.env, model, method, res_ids or [], args or [], kwargs or {}, label)
+        return build_preview(request.env, model, method, res_ids or [], args or [], kwargs or {}, label,
+                             direct=bool(direct), view_id=view_id if isinstance(view_id, int) else None)
 
     @route('/preview_mode/created', type=RPC, auth='user')
     def preview_mode_created(self, token):

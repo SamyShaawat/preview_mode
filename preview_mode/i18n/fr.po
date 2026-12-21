@@ -18,21 +18,52 @@ msgstr ""
 
 #. module: preview_mode
 #. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "%(first)s and %(last)s"
-msgstr "%(first)s et %(last)s"
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%(count)s new records will be created (%(what)s)."
+msgstr "%(count)s nouveaux enregistrements seront créés (%(what)s)."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%(count)s records (%(what)s)"
+msgstr "%(count)s enregistrements (%(what)s)"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%(record)s will move from %(old)s to %(new)s."
+msgstr "%(record)s passera de %(old)s à %(new)s."
 
 #. module: preview_mode
 #. odoo-python
 #: code:addons/preview_mode/models/payload.py:0
-msgid "(hidden)"
-msgstr "(masqué)"
+msgid "%(what)s: %(count)s changed"
+msgstr "%(what)s : %(count)s modifié(s)"
 
 #. module: preview_mode
 #. odoo-python
+#: code:addons/preview_mode/models/payload.py:0
+msgid "%(what)s: %(count)s deleted"
+msgstr "%(what)s : %(count)s supprimé(s)"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/payload.py:0
+msgid "%(what)s: %(count)s new"
+msgstr "%(what)s : %(count)s nouveau(x)"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
 #: code:addons/preview_mode/models/payload.py:0
 msgid "%s (no access)"
 msgstr "%s (accès refusé)"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%s emails will be sent."
+msgstr "%s e-mails seront envoyés."
 
 #. module: preview_mode
 #. odoo-python
@@ -41,22 +72,117 @@ msgid "%s hidden"
 msgstr "%s masqués"
 
 #. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%s records will be changed."
+msgstr "%s enregistrements seront modifiés."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%s records will be deleted. This cannot be undone."
+msgstr "%s enregistrements seront supprimés. Cette action est irréversible."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid ""
+"%s will be archived. It will be hidden from lists, and you can restore it "
+"later."
+msgstr ""
+"Archivage de %s : il n’apparaîtra plus dans les listes, et vous pourrez le "
+"restaurer plus tard."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid ""
+"%s will be archived. They will be hidden from lists, and you can restore "
+"them later."
+msgstr ""
+"Archivage de %s : ils n’apparaîtront plus dans les listes, et vous pourrez "
+"les restaurer plus tard."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%s will be deleted. This cannot be undone."
+msgstr "Suppression de %s. Cette action est irréversible."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%s will be restored. It will appear in lists again."
+msgstr "Restauration de %s : il apparaîtra de nouveau dans les listes."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%s will be restored. They will appear in lists again."
+msgstr "Restauration de %s : ils apparaîtront de nouveau dans les listes."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "%s will be updated."
+msgstr "Mise à jour de %s."
+
+#. module: preview_mode
 #. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_dialog.js:0
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
 msgid "(empty)"
 msgstr "(vide)"
 
 #. module: preview_mode
-#. odoo-javascript
-#: code:addons/preview_mode/static/src/preview_service.js:0
-msgid "Another preview is still running, so nothing is known about what %s will do."
-msgstr "Un autre aperçu est encore en cours, donc l'effet de %s est inconnu."
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+#: code:addons/preview_mode/models/payload.py:0
+msgid "(hidden)"
+msgstr "(masqué)"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "(no access)"
+msgstr "(aucun accès)"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "A copy of %s will be created."
+msgstr "Une copie de %s sera créée."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "A new %s will be created."
+msgstr "Un nouvel enregistrement sera créé : %s."
 
 #. module: preview_mode
 #. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_dialog.xml:0
 msgid "Account"
 msgstr "Compte"
+
+#. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.js:0
+msgid "Activity: \"%s\""
+msgstr "Activité : « %s »"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "An email will be sent."
+msgstr "Un e-mail sera envoyé."
+
+#. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_service.js:0
+msgid ""
+"Another preview is still running, so nothing is known about what %s will do."
+msgstr "Un autre aperçu est encore en cours, donc l'effet de %s est inconnu."
 
 #. module: preview_mode
 #. odoo-javascript
@@ -71,22 +197,22 @@ msgstr "Base"
 
 #. module: preview_mode
 #. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_click.js:0
+msgid "Cancelled. Nothing was saved."
+msgstr "Annulé. Rien n’a été enregistré."
+
+#. module: preview_mode
+#. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_dialog.js:0
-#: code:addons/preview_mode/static/src/preview_dialog.xml:0
 msgid "Changed"
 msgstr "Modifié"
 
 #. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "Confirming will %s."
-msgstr "La confirmation va %s."
-
-#. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "Confirming will fail: %s"
-msgstr "La confirmation échouera : %s"
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_click.js:0
+#: code:addons/preview_mode/static/src/preview_service.js:0
+msgid "Continue"
+msgstr "Continuer"
 
 #. module: preview_mode
 #. odoo-javascript
@@ -97,16 +223,20 @@ msgstr "Copier"
 #. module: preview_mode
 #. odoo-python
 #: code:addons/preview_mode/models/payload.py:0
-msgid "Could not check whether the click wrote to the database directly."
-msgstr ""
-"Impossible de vérifier si le clic a écrit directement dans la base de "
-"données."
+msgid "Could not check whether this click changes anything else."
+msgstr "Impossible de vérifier si ce clic modifie autre chose."
 
 #. module: preview_mode
 #. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_dialog.js:0
 msgid "Could not copy the preview."
 msgstr "Impossible de copier l'aperçu."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/recorder.py:0
+msgid "Could not read the emails this click sends."
+msgstr "Impossible de lire les e-mails envoyés par ce clic."
 
 #. module: preview_mode
 #: model:ir.model.fields,field_description:preview_mode.field_preview_mode_created__create_uid
@@ -145,7 +275,6 @@ msgstr "Supprimer"
 #. module: preview_mode
 #. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_dialog.js:0
-#: code:addons/preview_mode/static/src/preview_dialog.xml:0
 msgid "Deleted"
 msgstr "Supprimé"
 
@@ -161,15 +290,15 @@ msgstr "Nom affiché"
 
 #. module: preview_mode
 #. odoo-javascript
-#: code:addons/preview_mode/static/src/preview_dialog.js:0
-msgid "Email (not sent): %(subject)s -> %(to)s"
-msgstr "E-mail (non envoyé) : %(subject)s -> %(to)s"
+#: code:addons/preview_mode/static/src/preview_list.js:0
+msgid "Duplicate"
+msgstr "Dupliquer"
 
 #. module: preview_mode
 #. odoo-javascript
-#: code:addons/preview_mode/static/src/preview_dialog.xml:0
-msgid "Emails (not sent during the preview)"
-msgstr "E-mails (non envoyés pendant l'aperçu)"
+#: code:addons/preview_mode/static/src/preview_dialog.js:0
+msgid "Email: \"%s\""
+msgstr "E-mail : « %s »"
 
 #. module: preview_mode
 #. odoo-javascript
@@ -232,14 +361,8 @@ msgid "Model"
 msgstr "Modèle"
 
 #. module: preview_mode
-#: model:ir.model.fields,field_description:preview_mode.field_preview_mode_created__name
-msgid "Name"
-msgstr "Nom"
-
-#. module: preview_mode
 #. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_dialog.js:0
-#: code:addons/preview_mode/static/src/preview_dialog.xml:0
 msgid "New"
 msgstr "Nouveau"
 
@@ -256,8 +379,55 @@ msgid "No changes to list."
 msgstr "Aucun changement à afficher."
 
 #. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.js:0
+msgid "Not shown: %s"
+msgstr "Non affiché : %s"
+
+#. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "Nothing has been saved yet."
+msgstr "Rien n’a encore été enregistré."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+#: code:addons/preview_mode/models/payload.py:0
+msgid "Nothing you see on this record will change."
+msgstr "Rien de ce que vous voyez sur cette fiche ne changera."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "Nothing you see will change."
+msgstr "Rien de ce que vous voyez ne changera."
+
+#. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "Other records"
+msgstr "Autres enregistrements"
+
+#. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.js:0
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid ""
+"Part of this click could not be previewed. It may do more when you confirm."
+msgstr ""
+"Une partie de ce clic n’a pas pu être prévisualisée. Il peut faire davantage"
+" quand vous confirmez."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/guards.py:0
+msgid "Part of this click runs separately and could not be previewed."
+msgstr ""
+"Une partie de ce clic s’exécute séparément et n’a pas pu être prévisualisée."
+
+#. module: preview_mode
 #: model:ir.model.fields,field_description:preview_mode.field_res_users__preview_mode_enabled
-#: model:ir.module.module,shortdesc:base.module_preview_mode
 msgid "Preview Mode"
 msgstr "Mode aperçu"
 
@@ -330,33 +500,35 @@ msgid "Sequence"
 msgstr "Séquence"
 
 #. module: preview_mode
-#: model:ir.module.module,summary:base.module_preview_mode
-msgid ""
-"Shows what a button click will create, change or delete, and where, before "
-"you confirm it"
-msgstr ""
-"Montre ce qu'un clic sur un bouton va créer, modifier ou supprimer, et où, "
-"avant que vous ne le confirmiez"
+#. odoo-python
+#: code:addons/preview_mode/models/recorder.py:0
+msgid "Some new values could not be read."
+msgstr "Certaines nouvelles valeurs n’ont pas pu être lues."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/recorder.py:0
+msgid "Some old values could not be read."
+msgstr "Certaines anciennes valeurs n’ont pas pu être lues."
+
+#. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_list.js:0
+msgid "Some records could not be duplicated"
+msgstr "Certains enregistrements n’ont pas pu être dupliqués"
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "Status"
+msgstr "Statut"
 
 #. module: preview_mode
 #. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_dialog.js:0
 #: code:addons/preview_mode/static/src/preview_dialog.xml:0
-msgid ""
-"Some effects could not be previewed and may still happen when you confirm."
-msgstr ""
-"Certains effets n'ont pas pu être prévisualisés et peuvent quand même se "
-"produire à la confirmation."
-
-#. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid ""
-"The click wrote directly to the database (%s). The preview cannot show those"
-" changes."
-msgstr ""
-"Le clic a écrit directement dans la base de données (%s). L'aperçu ne peut "
-"pas afficher ces modifications."
+msgid "Technical details"
+msgstr "Détails techniques"
 
 #. module: preview_mode
 #. odoo-javascript
@@ -376,20 +548,94 @@ msgstr ""
 
 #. module: preview_mode
 #. odoo-javascript
-#: code:addons/preview_mode/static/src/preview_dialog.xml:0
-msgid "This is a preview. Nothing from this click has been saved yet."
-msgstr "Ceci est un aperçu. Rien de ce clic n'a encore été enregistré."
+#: code:addons/preview_mode/static/src/preview_dialog.js:0
+msgid "This button may do more after this step. Only this step can be shown."
+msgstr ""
+"Ce bouton peut faire davantage après cette étape. Seule cette étape peut "
+"être affichée."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/payload.py:0
+msgid "This click also changes data that the preview cannot show."
+msgstr "Ce clic modifie aussi des données que l’aperçu ne peut pas afficher."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/guards.py:0
+msgid ""
+"This click cancels its own work halfway, so the preview may miss something."
+msgstr ""
+"Ce clic annule une partie de son propre travail, l’aperçu peut donc être "
+"incomplet."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/guards.py:0
+msgid ""
+"This click contacts another service (%s). That was not done during the "
+"preview."
+msgstr ""
+"Ce clic contacte un autre service (%s). Cela n’a pas été fait pendant "
+"l’aperçu."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "This downloads a file."
+msgstr "Ceci télécharge un fichier."
 
 #. module: preview_mode
 #. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_dialog.xml:0
 msgid ""
-"This is an estimate. Numbers shown as (new), random values, the time, and "
-"changes by other users can differ when you confirm."
+"This is an estimate. Numbers shown as (new), the time, and changes by other "
+"people can differ when you confirm."
 msgstr ""
-"Ceci est une estimation. Les numéros affichés comme (new), les valeurs "
-"aléatoires, l'heure et les modifications d'autres utilisateurs peuvent "
-"différer à la confirmation."
+"Ceci est une estimation. Les numéros affichés (new), l’heure et les "
+"modifications d’autres personnes peuvent différer quand vous confirmez."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "This opens \"%s\"."
+msgstr "Ceci ouvre « %s »."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "This opens a PDF."
+msgstr "Ceci ouvre un PDF."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "This opens a web page."
+msgstr "Ceci ouvre une page web."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "This opens another screen."
+msgstr "Ceci ouvre un autre écran."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "This opens the PDF \"%s\"."
+msgstr "Ceci ouvre le PDF « %s »."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/describe.py:0
+msgid "This opens the PDF of %s."
+msgstr "Ceci ouvre le PDF de %s."
+
+#. module: preview_mode
+#. odoo-python
+#: code:addons/preview_mode/models/payload.py:0
+msgid "This will not work: %s"
+msgstr "Cela ne fonctionnera pas : %s"
 
 #. module: preview_mode
 #: model:ir.model.fields,field_description:preview_mode.field_preview_mode_created__token
@@ -421,15 +667,30 @@ msgstr "Utilisateur"
 
 #. module: preview_mode
 #. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.js:0
 #: code:addons/preview_mode/static/src/preview_dialog.xml:0
-msgid "What will happen"
-msgstr "Ce qui va se passer"
+msgid "What changes"
+msgstr "Ce qui change"
 
 #. module: preview_mode
 #. odoo-javascript
 #: code:addons/preview_mode/static/src/preview_dialog.xml:0
 msgid "Where"
 msgstr "Où"
+
+#. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.js:0
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "Where to find it"
+msgstr "Où le trouver"
+
+#. module: preview_mode
+#. odoo-javascript
+#: code:addons/preview_mode/static/src/preview_dialog.js:0
+#: code:addons/preview_mode/static/src/preview_dialog.xml:0
+msgid "Who will be told"
+msgstr "Qui sera prévenu"
 
 #. module: preview_mode
 #. odoo-python
@@ -444,43 +705,10 @@ msgid "and %s more"
 msgstr "et %s de plus"
 
 #. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "changed"
-msgstr "modifié"
-
-#. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "create %(count)s %(what)s"
-msgstr "créer %(count)s %(what)s"
-
-#. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "delete %(count)s %(what)s"
-msgstr "supprimer %(count)s %(what)s"
-
-#. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "deleted"
-msgstr "supprimé"
-
-#. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "queue %s email (not sent during the preview)"
-msgstr "mettre en file %s e-mail (non envoyé pendant l'aperçu)"
-
-#. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "queue %s emails (not sent during the preview)"
-msgstr "mettre en file %s e-mails (non envoyés pendant l'aperçu)"
-
-#. module: preview_mode
-#. odoo-python
-#: code:addons/preview_mode/models/payload.py:0
-msgid "update %(count)s %(what)s"
-msgstr "mettre à jour %(count)s %(what)s"
+#: model:ir.module.module,summary:base.module_preview_mode
+msgid ""
+"Shows what a button click will create, change or delete, and where, before "
+"you confirm it"
+msgstr ""
+"Montre ce qu'un clic sur un bouton va créer, modifier ou supprimer, et où, "
+"avant que vous ne le confirmiez"
