@@ -4,10 +4,7 @@
         <Dialog size="'lg'" title="this.props.title" contentClass="'o_preview_mode_dialog'">
             <div class="o_preview_notice d-flex gap-2 mb-3" role="status">
                 <i class="oi oi-lg o_preview_notice_icon" data-icon="visibility" role="presentation"/>
-                <div>
-                    <div class="fw-bold">This is a preview. Nothing from this click has been saved yet.</div>
-                    <div class="o_preview_estimate small text-muted">This is an estimate. Numbers shown as (new), random values, the time, and changes by other users can differ when you confirm.</div>
-                </div>
+                <div>Nothing has been saved yet.</div>
             </div>
             <div t-foreach="this.blockingWarnings" t-as="warning" t-key="warning_index"
                  class="o_preview_alert alert alert-danger d-flex gap-2 mb-3" role="alert">
@@ -18,19 +15,29 @@
                  class="o_preview_alert alert alert-warning d-flex gap-2 mb-3" role="alert">
                 <i class="oi oi-lg" data-icon="warning" role="presentation"/>
                 <div>
-                    <div t-if="this.props.incomplete">Some effects could not be previewed and may still happen when you confirm.</div>
+                    <div t-if="this.props.incomplete">Part of this click could not be previewed. It may do more when you confirm.</div>
                     <div t-foreach="this.softWarnings" t-as="warning" t-key="warning_index" class="text-prewrap" t-out="warning.text"/>
                 </div>
             </div>
-            <p t-if="this.showSummary" class="o_preview_summary mb-3" t-out="this.props.summary"/>
+            <p t-if="this.showSummary" class="o_preview_summary mb-1" t-out="this.props.summary"/>
+            <p t-foreach="this.notes" t-as="note" t-key="note_index" class="o_preview_note mb-1" t-out="note"/>
             <p t-if="this.isEmpty" class="o_preview_empty text-muted text-center my-4">No changes to list.</p>
 
-            <section t-if="this.groups.length" aria-label="What will happen">
-                <details t-foreach="this.groups" t-as="group" t-key="group.kind" open="open"
+            <section t-if="this.clicked.length" class="o_preview_block o_preview_clicked mt-3">
+                <h3 class="o_preview_heading">What changes</h3>
+                <div t-foreach="this.clicked" t-as="row" t-key="row_index" class="o_preview_record">
+                    <div t-if="this.clicked.length > 1" class="o_preview_what" t-out="row.what"/>
+                    <t t-call="preview_mode.Fields" fields="row.fields"/>
+                </div>
+            </section>
+
+            <section t-if="this.groups.length" class="mt-3" aria-label="Other records">
+                <details t-foreach="this.groups" t-as="group" t-key="group_index" open="open"
                          t-attf-class="o_preview_group o_preview_group_{{ group.kind }}">
                     <summary class="o_preview_heading">
                         <i t-attf-class="oi oi-lg {{ group.color }}" t-att-data-icon="group.icon" role="presentation"/>
                         <span t-att-class="group.color" t-out="group.label"/>
+                        <span class="o_preview_type" t-out="group.type"/>
                         <span class="o_preview_count text-muted" t-out="group.rows.length"/>
                         <i class="oi o_preview_chevron text-muted ms-auto" data-icon="keyboard_arrow_down" role="presentation"/>
                     </summary>
@@ -40,29 +47,15 @@
                                 <span class="o_preview_what" t-out="row.what"/>
                                 <span t-if="row.path.length" class="o_preview_where small text-muted">
                                     <span class="visually-hidden">Where</span>
-                                    <t t-foreach="row.path" t-as="step" t-key="step_index">
-                                        <i t-if="!step_first" class="oi" data-icon="chevron_forward" role="presentation"/>
-                                        <span t-out="step"/>
-                                    </t>
+                                    <t t-call="preview_mode.Path" path="row.path"/>
                                 </span>
                             </div>
-                            <dl t-if="row.fields.length" class="o_preview_fields mb-0">
-                                <div t-foreach="row.fields" t-as="field" t-key="field_index" class="o_preview_field">
-                                    <dt class="text-muted" t-out="field.label"/>
-                                    <dd>
-                                        <del t-if="field.old" class="o_preview_value" t-out="field.old"/>
-                                        <span t-else="" class="o_preview_none">(empty)</span>
-                                        <i class="oi o_preview_arrow text-info" data-icon="arrow_forward" role="presentation"/>
-                                        <ins t-if="field.new" class="o_preview_value" t-out="field.new"/>
-                                        <span t-else="" class="o_preview_none">(empty)</span>
-                                    </dd>
-                                </div>
-                            </dl>
+                            <t t-if="row.fields.length" t-call="preview_mode.Fields" fields="row.fields" isNew="row.kind === 'new'"/>
                         </li>
                     </ul>
                 </details>
-                <p t-if="this.more" class="o_preview_more text-muted" t-out="this.more.what"/>
             </section>
+            <p t-if="this.more" class="o_preview_more text-muted" t-out="this.more.what"/>
 
             <section t-foreach="this.moves" t-as="move" t-key="move_index" class="o_preview_block">
                 <div class="table-responsive">
@@ -105,20 +98,38 @@
                 </div>
             </section>
 
-            <section t-if="this.props.emails.length" class="o_preview_block">
-                <div class="o_preview_heading">
-                    <i class="oi oi-lg text-muted" data-icon="mail" role="presentation"/>
-                    <span>Emails (not sent during the preview)</span>
-                </div>
+            <section t-if="this.told.length" class="o_preview_block o_preview_told mt-3">
+                <h3 class="o_preview_heading"><i class="oi text-muted" data-icon="mail" role="presentation"/>Who will be told</h3>
                 <ul class="list-unstyled mb-0">
-                    <li t-foreach="this.props.emails" t-as="mail" t-key="mail_index" class="o_preview_record">
-                        <div class="o_preview_record_head">
-                            <span class="o_preview_what" t-out="mail.subject"/>
-                            <span class="o_preview_where small text-muted" t-out="mail.to"/>
-                        </div>
+                    <li t-foreach="this.told" t-as="item" t-key="item_index" class="o_preview_record">
+                        <div class="o_preview_what" t-out="item.what"/>
+                        <div t-if="item.who" class="o_preview_who text-muted" t-out="item.who"/>
                     </li>
                 </ul>
             </section>
+
+            <section t-if="this.wherePath.length" class="o_preview_block o_preview_find mt-3">
+                <h3 class="o_preview_heading"><i class="oi text-muted" data-icon="location_on" role="presentation"/>Where to find it</h3>
+                <div class="o_preview_record o_preview_where">
+                    <t t-call="preview_mode.Path" path="this.wherePath"/>
+                </div>
+            </section>
+
+            <details t-if="this.technical.length" class="o_preview_technical small">
+                <summary class="o_preview_heading text-muted">
+                    <span>Technical details</span>
+                    <span class="o_preview_count" t-out="this.technical.length"/>
+                    <i class="oi o_preview_chevron ms-auto" data-icon="keyboard_arrow_down" role="presentation"/>
+                </summary>
+                <ul class="list-unstyled mb-0">
+                    <li t-foreach="this.technical" t-as="item" t-key="item_index" class="o_preview_record">
+                        <div class="o_preview_what" t-out="item.head"/>
+                        <t t-if="item.fields.length" t-call="preview_mode.Fields" fields="item.fields"/>
+                    </li>
+                </ul>
+            </details>
+
+            <p class="o_preview_estimate small text-muted mt-3 mb-0">This is an estimate. Numbers shown as (new), the time, and changes by other people can differ when you confirm.</p>
 
             <t t-set-slot="footer">
                 <button class="btn o_preview_confirm" t-ref="this.confirmRef" t-att-class="this.confirmClass" t-on-click="this.confirm"
@@ -132,5 +143,30 @@
                 </button>
             </t>
         </Dialog>
+    </t>
+
+    <t t-name="preview_mode.Path">
+        <t t-foreach="path" t-as="step" t-key="step_index">
+            <i t-if="!step_first" class="oi" data-icon="chevron_forward" role="presentation"/>
+            <span t-out="step"/>
+        </t>
+    </t>
+
+    <t t-name="preview_mode.Fields">
+        <dl class="o_preview_fields mb-0">
+            <div t-foreach="fields" t-as="field" t-key="field_index" class="o_preview_field">
+                <dt class="text-muted" t-out="field.label"/>
+                <dd>
+                    <t t-if="!isNew">
+                        <del t-if="field.old" class="o_preview_value" t-out="field.old"/>
+                        <span t-else="" class="o_preview_none">(empty)</span>
+                        <i class="oi o_preview_arrow text-info" data-icon="arrow_forward" role="presentation"/>
+                    </t>
+                    <span t-if="isNew" class="o_preview_value" t-out="field.new"/>
+                    <ins t-elif="field.new" class="o_preview_value" t-out="field.new"/>
+                    <span t-else="" class="o_preview_none">(empty)</span>
+                </dd>
+            </div>
+        </dl>
     </t>
 </templates>
