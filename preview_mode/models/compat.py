@@ -3,6 +3,8 @@
 This is the Odoo 16.0 flavour. The same module on 20.0 reads parameters with get_str/get_int/get_float/get_bool,
 uses odoo.tools.SQL and has_access.
 """
+import json
+
 from odoo.exceptions import AccessError
 
 
@@ -28,6 +30,13 @@ def filter_readable(records):
 def can_read_field(records, field):
     # PORT: has_field_access on Odoo 20, _has_field_access on 19, Field.is_accessible on 18.
     return records.env.su or not field.groups or records.user_has_groups(field.groups)
+
+
+def is_hidden(node):
+    """Whether this element of a view that Odoo already processed is never shown."""
+    # PORT: Odoo 16 moves invisible="1" into the JSON attribute "modifiers"; 17 to 20 leave it on the element.
+    modifiers = json.loads(node.get('modifiers') or '{}')
+    return True in (modifiers.get('invisible'), modifiers.get('column_invisible'))
 
 
 def param_float(env, key):

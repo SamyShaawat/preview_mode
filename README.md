@@ -9,7 +9,7 @@ Preview Mode shows what a button click would create, change or delete, and where
 
 It works on every such button in every app, for every internal user. There is no per-app or per-user setup.
 
-![Turn on the switch, click a button, read the preview, run it, open the new record; then a delivery, a cancelled order and a payment, the same on Enterprise, and Arabic](docs/images/demo.gif)
+![Turn on the switch, click a button, read the preview, run it, open the new record; then a delivery, a cancelled order, a payment, an invoice and an error, the same on Enterprise, and Arabic](docs/images/demo.gif)
 
 ## Screenshots
 
@@ -19,7 +19,7 @@ It works on every such button in every app, for every internal user. There is no
 | **Post an invoice, with the journal entry** | **Archive contacts from a list** |
 | ![Debit and credit table with totals](preview_mode/static/description/popup-journal.png) | ![Preview of archiving two contacts](preview_mode/static/description/popup-archive.png) |
 | **A click that would fail** | **The message after a real run** |
-| ![Confirming will fail, with the reason](preview_mode/static/description/popup-fails.png) | ![Green message linking to the new invoice](preview_mode/static/description/toast-created.png) |
+| ![This will not work, with the reason](preview_mode/static/description/popup-fails.png) | ![Green message linking to the new invoice](preview_mode/static/description/toast-created.png) |
 | **Arabic, right to left** | |
 | ![The popup in Arabic](preview_mode/static/description/popup-arabic.png) | |
 
@@ -53,11 +53,11 @@ Without git, download `preview_mode-<version>.zip` from the [Releases](https://g
 
 1. Click the eye switch in the top bar. It stays on until you click it again, and Odoo remembers it per user.
 2. Click a button that changes data, for example Confirm on a quotation or Post on an invoice.
-3. A popup titled `Preview: <button name>` groups the changes under Deleted (red), New (green) and Changed (blue, old value struck through, then the new one). Click a heading to fold its group. Each record shows where it lives, as the Odoo menu path, for example `Sales › Orders › Quotations`. A click that creates a journal entry also gets a Debit/Credit table with totals.
+3. A popup titled `Preview: <button name>` opens. One sentence says what will happen, for example "Sales Order S00003 will move from Quotation to Sales Order." Below it: what changes on your record (old value struck through, then the new one), other records it creates, changes or deletes, a Debit/Credit table if it makes a journal entry, who will be told (emails and activities), and where to find the record, for example `Sales › Orders › Quotations`. Background changes are folded under **Technical details**, with their number.
 4. Press the primary button (it has the same label as the button you clicked) to run it for real, or **Go back** to leave everything untouched. **Copy** puts the preview on the clipboard as text.
 5. After a real run, a notification links to the records that were created.
 
-Buttons that change nothing (smart buttons, report printing, buttons that only open a wizard) run normally without a popup. If the click would fail, the popup says `Confirming will fail: <message>`; Confirm stays available because the real run decides.
+Buttons that change nothing (smart buttons, report printing, buttons that only open a wizard) run normally without a popup. If the click would fail, the popup says `This will not work: <message>`; the button stays available because the real run decides.
 
 More detail, with screenshots, is in the [user guide](docs/user-guide.md).
 
@@ -66,15 +66,17 @@ More detail, with screenshots, is in the [user guide](docs/user-guide.md).
 | Click | Previewed |
 |---|---|
 | Buttons that call a model method (Confirm, Validate, Post, wizard buttons) | Yes |
-| List view Archive, Unarchive, Delete on the selected records | Yes (Odoo's own "Are you sure?" comes first) |
+| Form Actions menu: Duplicate, Archive, Unarchive, Delete | Yes (after Odoo's own "Are you sure?" where it asks) |
+| List: Archive, Unarchive, Delete on the selected records | Yes (after Odoo's own "Are you sure?" where it asks) |
+| Server actions, in an Actions menu or on a button | Yes |
 | Status bar stage click | Yes, as the write of the stage field at click time |
-| Server actions in the list Actions menu | No |
-| Kanban drag and drop | No |
-| Delete from a form's Actions menu | No (tested: the record is deleted after Odoo's own question) |
+| A click in a custom screen that calls the server through the `orm` service | Yes, its first step that changes data; the popup says that more may follow |
+| The form's Save button | No: you see what you typed |
+| Kanban drag and drop, public website pages | No |
 | Buttons on module install/upgrade, Settings, `ir.model`, `ir.model.fields`, `ir.ui.view` | No, they run as usual: a savepoint cannot undo registry changes |
 | Reports and printing, imports, scheduled actions, automations | No |
 
-Audit fields, tracking values, followers, chatter messages and attachments are left out of the list.
+Nothing that was recorded is dropped: logs, chatter messages, followers and fields that are not on your form are listed under Technical details. When the module is not sure, it shows the change in the main part.
 
 ## Languages
 
@@ -110,13 +112,13 @@ All optional. An administrator sets them in Settings > Technical > System Parame
 
 ## What it cannot promise
 
-A preview is an estimate. Sequence numbers, random values, the time and other users' changes can differ at the real run. It can miss plain sockets, files written to the filestore, work in threads, and Python loops that never touch the database (the timeout only bounds SQL statements). A raw `UPDATE` on a table the ORM also wrote in the same click is not detected. When the module sees something it cannot cover, the popup says "Preview incomplete" instead of an all-clear.
+A preview is an estimate. Sequence numbers, random values, the time and other users' changes can differ at the real run. It can miss plain sockets, files written to the filestore, work in threads, and Python loops that never touch the database (the timeout only bounds SQL statements). A raw `UPDATE` on a table the ORM also wrote in the same click is not detected. When the module sees something it cannot cover, the popup says "Part of this click could not be previewed" instead of an all-clear.
 
 The click runs twice, so a heavy button takes about twice as long.
 
 ## Extending the popup
 
-Another module can add its own table to the popup by overriding `preview.mode.section._preview_sections`. See the [developer guide](docs/developer-guide.md#extension-point) for a working example.
+Another module can say in its own words what a click does (`_preview_mode_describe`), add a table to the popup (`preview.mode.section._preview_sections`), or preview a click with several steps as one (`confirmClick`). See the [developer guide](docs/developer-guide.md#extension-points) for working examples.
 
 ## Compatibility
 
