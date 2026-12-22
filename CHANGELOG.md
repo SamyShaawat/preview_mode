@@ -4,6 +4,21 @@ All notable changes to this module are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
+Versions 1.1.x were pre-releases, so this one is 1.2.0.
+
+### Added
+- The popup now also opens for: Duplicate, Archive, Unarchive and Delete in a form's Actions menu, server actions (in an Actions menu or on a button), and clicks in custom screens of other apps that call the server through Odoo's `orm` service.
+- `_preview_mode_describe`: a module can say in its own words what a click does. `confirmClick`: a custom screen can preview a click with several steps as one. See the developer guide.
+
+### Changed
+- The popup is written for people who do not know Odoo's inside. It opens with one sentence ("Sales Order S00003 will move from Quotation to Sales Order."), then what changes on your record with the labels of your own form, other records with useful values, who will be told, and where to find it.
+- Logs, chatter messages, followers and fields that are not on your form are now listed under a folded "Technical details". Before, some of them were not shown at all.
+- A click that would fail says "This will not work: ..." and no longer lists changes that would never happen.
+- Kinds of records are named in the user's language.
+- "Where to find it" prefers the app the record belongs to, and finds menus such as Inventory › Operations › Transfers.
+
 ### Fixed
 - On a button with an "Are you sure?" step (for example Cancel on a sales order), the popup now shows the button's label. Before, it showed the technical method name, such as `action_cancel`.
 - The "Created" message now also links to records Odoo creates with higher rights, such as the invoice made from a sales order, when you may read them. Records you may not read stay out, and so do their names.

@@ -73,10 +73,15 @@
     }
     .o_preview_prewrap { white-space: pre-wrap; } // PORT: Odoo 17 and later have text-prewrap
     .o_preview_summary {
-        font-size: 1.125rem;
+        font-size: 1.25rem;
+        font-weight: 600;
         line-height: 1.4;
         overflow-wrap: anywhere;
+        unicode-bidi: plaintext;
+        text-align: left;
     }
+    .o_preview_note, .o_preview_who { overflow-wrap: anywhere; unicode-bidi: plaintext; text-align: left; }
+    .o_preview_find .o_preview_where { font-weight: 500; }
 
     // Group heading: icon, word and count; click or press Enter to fold the group.
     .o_preview_heading {
@@ -85,7 +90,9 @@
         gap: 0.5rem;
         padding: 0.5rem 0.25rem;
         border-bottom: 1px solid $border-color;
+        font-size: 1rem;
         font-weight: 600;
+        margin: 0;
     }
     summary.o_preview_heading {
         cursor: pointer;
@@ -95,7 +102,8 @@
         &:focus-visible { outline: 2px solid #714b67; outline-offset: -2px; }
     }
     .o_preview_count { font-weight: 400; font-variant-numeric: tabular-nums; }
-    details:not([open]) .o_preview_chevron { transform: rotate(-90deg); }
+    .o_preview_type { min-width: 0; overflow-wrap: anywhere; }
+    details:not([open]) > summary .o_preview_chevron { transform: rotate(-90deg); }
     .o_preview_group, .o_preview_block { margin-bottom: 1.25rem; }
 
     .o_preview_record { padding: 0.625rem 0.25rem; }

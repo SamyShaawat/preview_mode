@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 import requests
 
-from odoo import models, sql_db
+from odoo import _, models, sql_db
 from odoo.tools.misc import Callbacks
 
 from odoo.addons.base.models import ir_mail_server
@@ -36,7 +36,7 @@ def guarded():
 
 def _no_commit():
     # The savepoint is the only transaction boundary during a preview.
-    pass
+    guarded().committed = True
 
 
 def _incomplete(reason):
@@ -48,7 +48,7 @@ def _incomplete(reason):
 
 def _no_rollback():
     # A real rollback would drop the savepoint and the work done before the preview.
-    _incomplete('The action rolled back its own transaction')
+    _incomplete(_('This click cancels its own work halfway, so the preview may miss something.'))
 
 
 @contextmanager
@@ -86,7 +86,7 @@ def _guarded_send(send):
         if recorder is not None:
             host = urlsplit(request.url).hostname or request.url
             recorder.incomplete = True
-            recorder.warnings.append('Blocked a call to %s' % host)
+            recorder.warnings.append(_('This click contacts another service (%s). That was not done during the preview.', host))
             raise PreviewBlocked(host)
         return send(session, request, **kwargs)
     guarded_send._preview_guard = True
@@ -99,7 +99,8 @@ def _guarded_connect(connect):
         recorder = guarded()
         if recorder is not None:
             recorder.incomplete = True
-            recorder.warnings.append('Blocked a call to %s' % self.host)
+            recorder.warnings.append(
+                _('This click contacts another service (%s). That was not done during the preview.', self.host))
             raise PreviewBlocked(self.host)
         return connect(self, *args, **kwargs)
     guarded_connect._preview_guard = True
@@ -111,7 +112,7 @@ def _guarded_cursor(cursor):
     def guarded_cursor(self, *args, **kwargs):
         if guarded() is not None:
             # A second cursor could commit behind the savepoint's back.
-            _incomplete('A separate database transaction was needed')
+            _incomplete(_('Part of this click runs separately and could not be previewed.'))
         return cursor(self, *args, **kwargs)
     guarded_cursor._preview_guard = True
     return guarded_cursor

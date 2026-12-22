@@ -10,7 +10,8 @@ tour.register("preview_mode_no_access", { test: true }, [
     { trigger: ".o_preview_toggle:not(.o_preview_on)", run: "click" },
     { trigger: ".o_preview_toggle.o_preview_on", run: noop },
     { trigger: "button[name=copy]", run: "click" },
-    { trigger: ".o_preview_mode_dialog .o_preview_what:contains((no access))", run: () => {
+    { trigger: ".o_preview_technical summary", run: "click" },
+    { trigger: ".o_preview_technical .o_preview_what:contains((no access))", run: () => {
         if (document.querySelector(".o_preview_mode_dialog").textContent.includes("pm.tour.secret")) {
             throw new Error("The popup shows the name of a record the user may not read");
         }
