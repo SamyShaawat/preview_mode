@@ -1,5 +1,7 @@
 from . import (
+    test_clicks,
     test_controller,
+    test_describe,
     test_formatting,
     test_guards,
     test_payload,

@@ -23,7 +23,11 @@ class TestRawWrites(TransactionCase):
             return build_preview(self.env, 'res.partner', 'preview_mode_test_button', [self.partner.id], [], {}, label)
 
     def _warning(self, payload):
-        return ' '.join(w['text'] for w in payload['warnings'])
+        """The table names, which are only in the technical part: the warning itself is a plain sentence."""
+        text = ' '.join(w['text'] for w in payload['warnings'])
+        self.assertIn('This click also changes data that the preview cannot show.', text)
+        self.assertFalse([name for name in payload['details'] if name in text])
+        return payload['details']
 
     def test_raw_update_is_flagged(self):
         def button(self):

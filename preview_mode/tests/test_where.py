@@ -1,7 +1,7 @@
 from odoo.tests.common import TransactionCase, new_test_user, tagged
 
-from ..models.where import _parent_field, candidates, locate
 from ..models.recorder import ChangeRecorder
+from ..models.where import _parent_field, candidates, find_path, kind_name, locate
 
 
 @tagged('post_install', '-at_install')
@@ -21,6 +21,40 @@ class TestWhere(TransactionCase):
 
     def test_where_falls_back_to_parent(self):
         self.assertEqual(locate(self.env, 'res.users.apikeys'), locate(self.env, 'res.users'))
+
+    def test_where_never_names_the_menu_of_the_contact_the_record_is_for(self):
+        # A bank account cannot outlive its contact, but "Contacts" is not where the user finds it.
+        self.assertIsNone(_parent_field(self.env['res.partner.bank']))
+
+    def test_where_reads_menus_that_run_a_server_action(self):
+        # Like Inventory › Operations › Transfers: each menu runs code, so only the shared part is certain.
+        model = 'res.users.log'
+        self.assertIsNone(find_path(self.env, model))
+        action = self.env['ir.actions.server'].create({
+            'name': 'PM open', 'model_id': self.env['ir.model']._get(model).id, 'state': 'code', 'code': 'action = {}'})
+        menu = self.env['ir.ui.menu'].create({'name': 'PM root'})
+        folder = self.env['ir.ui.menu'].create({'name': 'Transfers', 'parent_id': menu.id})
+        for name in ('Receipts', 'Deliveries'):
+            self.env['ir.ui.menu'].create({
+                'name': name, 'parent_id': folder.id, 'action': 'ir.actions.server,%d' % action.id})
+        self.assertEqual(find_path(self.env, model), 'PM root › Transfers')
+
+    def test_where_prefers_the_app_that_owns_the_model(self):
+        # A bridge module can add a menu for sales orders to CRM: Sales is still where they live.
+        action = self.env['ir.actions.act_window'].create({'name': 'PM Logs', 'res_model': 'res.users.log'})
+        for sequence, (module, app) in enumerate((('pm_other', 'Other'), ('base', 'Owner'))):
+            root = self.env['ir.ui.menu'].create({'name': app, 'sequence': sequence})
+            self.env['ir.model.data'].create(
+                {'module': module, 'name': 'pm_root', 'model': 'ir.ui.menu', 'res_id': root.id})
+            self.env['ir.ui.menu'].create({
+                'name': 'Logs', 'sequence': sequence, 'parent_id': root.id,
+                'action': 'ir.actions.act_window,%d' % action.id})
+        self.assertEqual(find_path(self.env, 'res.users.log'), 'Owner › Logs')
+
+    def test_kind_is_named_in_the_language_of_the_user(self):
+        self.env['res.lang']._activate_lang('fr_FR')
+        self.env['ir.model']._get('res.partner').with_context(lang='fr_FR').name = 'Fiche contact'
+        self.assertEqual(kind_name(self.env(context={'lang': 'fr_FR'}), 'res.partner'), 'Fiche contact')
 
     def test_where_picks_menu_whose_action_fits_the_record(self):
         root = self.env['ir.ui.menu'].create({'name': 'PM root'})
