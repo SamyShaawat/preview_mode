@@ -48,6 +48,7 @@ class Change(NamedTuple):
     res_id: int
     display_name: str
     fields: list  # [(field label, old text, new text)]
+    names: tuple = ()  # technical field names, in the order of `fields`
 
 
 class ChangeRecorder:
@@ -62,9 +63,12 @@ class ChangeRecorder:
         self.uid = uid  # the user who clicked; the mail addresses shown are limited to what they may read
         self.changes = []
         self.warnings = []
+        self.details = []  # technical part of the warnings: model and table names
+        self.quiet = {}  # (kind, model) -> number of records of IGNORED_MODELS: counted, never read
         self.emails = []
         self.queued_subjects = set()  # subjects of mail.mail records, so send_email does not count them twice
         self.incomplete = False
+        self.committed = False  # the click saves part of its work itself, so a later failure does not undo it
         self.sequence_draws = 0  # placeholder numbers handed out in this preview, see IrSequence._next
         self.deleted_values = {}  # (model, id) -> simple field values before the delete, to find the record's menu
         self._previous = None
@@ -78,6 +82,22 @@ class ChangeRecorder:
     def __exit__(self, *exc):
         _local.recorder = self._previous
         return False
+
+    def _unread(self, text, records):
+        if text not in self.warnings:
+            self.warnings.append(text)
+        self.details.append(records._name)
+
+    def _note_quiet(self, kind, records):
+        if records and not records._transient:
+            key = (kind, records._name)
+            self.quiet[key] = self.quiet.get(key, 0) + len(records)
+
+    def forget(self):
+        """The click fails: Odoo undoes all it did, so none of it will happen."""
+        self.changes.clear()
+        self.emails.clear()
+        self.quiet.clear()
 
     def _for_user(self, records):
         env = getattr(self, 'env', None)
@@ -155,7 +175,7 @@ class ChangeRecorder:
                     for row in rows}
         except Exception:  # noqa: BLE001 - must not break the write
             self.incomplete = True
-            self.warnings.append('Could not read the previous values of %s' % records._name)
+            self._unread(_('Some old values could not be read.'), records)
             return None
 
     def _note_mail(self, records):
@@ -174,7 +194,7 @@ class ChangeRecorder:
                 self.queued_subjects.add(mail.subject or '')
         except Exception:  # noqa: BLE001 - must not break the create
             self.incomplete = True
-            self.warnings.append('Could not read the emails this click queues')
+            self.warnings.append(_('Could not read the emails this click sends.'))
 
     def snapshot_columns(self, records, vals_list):
         """Old values (read format text) of the plain column fields a flush is about to write.
@@ -206,19 +226,21 @@ class ChangeRecorder:
             return [f.name for f in fields], old
         except Exception:  # noqa: BLE001 - must not break the flush
             self.incomplete = True
-            self.warnings.append('Could not read the previous values of %s' % records._name)
+            self._unread(_('Some old values could not be read.'), records)
             return [], None
 
     def note_create(self, records):
         if records._name == 'mail.mail':
             return self._note_mail(records)
         if self._ignored(records):
-            return
+            return self._note_quiet('new', records)
         for rec in records:
             self.changes.append(Change('new', rec._name, rec.id, rec.display_name, []))
 
     def note_write(self, records, old, vals):
-        if old is None or self._ignored(records):
+        if self._ignored(records):
+            return self._note_quiet('changed', records)
+        if old is None:
             return
         try:
             names = self._names(records, vals)
@@ -227,24 +249,27 @@ class ChangeRecorder:
             new = {row['id']: row for row in records.read(names)} if names else {}
             self._warm_names(records, names, new.values())
             for rec in records:
-                diffs = []
+                diffs, changed = [], []
                 for name in names:
                     before = old.get(rec.id, {}).get(name, '')
                     after = self._text(rec, name, new[rec.id][name])
                     if before != after and not _can_read_field(self._for_user(rec), rec._fields[name]):
                         diffs.append((rec._fields[name]._description_string(rec.env), HIDDEN, HIDDEN))
+                        changed.append(name)
                     elif before != after:
+                        changed.append(name)
                         diffs.append((rec._fields[name]._description_string(rec.env), before, after))
                 diffs += [(rec._fields[n]._description_string(rec.env), '', '(changed)') for n in binary]
+                changed += binary
                 if diffs:
-                    self.changes.append(Change('changed', rec._name, rec.id, rec.display_name, diffs))
+                    self.changes.append(Change('changed', rec._name, rec.id, rec.display_name, diffs, tuple(changed)))
         except Exception:  # noqa: BLE001 - must not break the write
             self.incomplete = True
-            self.warnings.append('Could not read the new values of %s' % records._name)
+            self._unread(_('Some new values could not be read.'), records)
 
     def note_unlink(self, records):
         if self._ignored(records):
-            return
+            return self._note_quiet('deleted', records)
         simple = [f.name for f in records._fields.values()
                   if f.store and not f.compute and f.type not in ('binary', 'one2many', 'many2many', 'properties')]
         readable = self.readable_ids(records)  # before the delete: afterwards there is nothing to check
