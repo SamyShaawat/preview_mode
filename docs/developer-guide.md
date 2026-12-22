@@ -7,18 +7,20 @@ The repository root holds the community files (README, LICENSE, docs, CI, script
 | File | Role |
 |---|---|
 | `controllers/main.py` | `POST /preview_mode/run` (build a preview) and `POST /preview_mode/created` (records for the toast). Plain `auth='user'`, never `sudo`, never readonly. |
-| `models/payload.py` | `build_preview()`: checks, runs the method in `safe_run`, merges changes, builds summary, journal view and sections. Holds `UNSAFE_MODELS`, the timeout, the per-user advisory lock. |
+| `models/payload.py` | `build_preview()`: checks, runs the method in `safe_run`, merges changes, builds the payload. Holds `UNSAFE_MODELS`, the timeout, the per-user advisory lock. |
+| `models/describe.py` | The plain words: the main sentence, the labels of the user's own form, what is main and what is technical, who will be told, and the `_preview_mode_describe` hook. |
 | `models/guards.py` | `safe_run()` and the guards: no-op commit, rollback marks incomplete, `(new)` sequences, recorded not sent email, blocked `requests`/`urllib`/`http.client`, no second DB cursor. |
 | `models/recorder.py` | `ChangeRecorder`: collects creates, writes, unlinks and queued `mail.mail` rows. The ignore lists `IGNORED_MODELS` and `IGNORED_FIELDS` live here only. |
 | `models/base.py` | Hooks `create`, `write`, `unlink` and `_write_multi` on `base`; also stores created ids for the toast when the context carries a token. |
 | `models/rawwrites.py` | Compares `pg_stat_xact_user_tables` counters before and after the click to flag raw SQL writes. |
-| `models/where.py` | `locate()`: turns a model into the menu path the user can open. |
+| `models/where.py` | `find_path()`: turns a model or record into the menu path the user can open. `locate()` falls back to the name of the kind of record. |
 | `models/formatting.py` | Formats values the way the form shows them. |
 | `models/section.py` | `preview.mode.section`, the extension point. |
 | `models/created.py` | Transient `preview.mode.created`: created ids per token and user. |
 | `models/res_users.py`, `models/ir_http.py` | The per-user flag `preview_mode_enabled` and its session values (`preview_mode_enabled`, and `preview_mode_available`, which is false when the kill switch is off and hides the systray item). |
 | `static/src/preview_service.js` | Wraps `doActionButton`, calls `/preview_mode/run`, opens the popup or the "Preview unavailable" dialog, shows the toast. |
-| `static/src/preview_list.js`, `preview_statusbar.js` | Previews for list Archive/Unarchive/Delete and status bar clicks. |
+| `static/src/preview_click.js` | Knows which server call comes from a user's click, and asks for a preview of calls that custom screens make through the `orm` service. |
+| `static/src/preview_list.js`, `preview_statusbar.js` | Previews for Duplicate, Archive, Unarchive, Delete and server actions of lists and forms, and status bar clicks. |
 | `static/src/preview_dialog.*`, `preview_toggle.*`, `preview.scss` | Popup, top-bar switch, styles. |
 | `tests/`, `static/tests/tours/` | Python tests and browser tours. |
 
@@ -36,7 +38,56 @@ Or pass it on the command line: `--addons-path=<...>/odoo-<V>/addons/preview_mod
 
     ./odoo-bin -c odoo.conf --addons-path=<repo root>,<odoo addons> -d <db> -u preview_mode --test-tags /preview_mode --stop-after-init
 
-## Extension point
+## Extension points
+
+### Say in your own words what a click does
+
+The popup builds its sentence from what changes. If that is not enough, define `_preview_mode_describe` on the model whose button is clicked. No dependency on `preview_mode` is needed: without it, nobody calls the method.
+
+```python
+class LibraryLoan(models.Model):
+    _name = 'library.loan'
+
+    def _preview_mode_describe(self, method):
+        if method != 'action_return':
+            return None
+        return {
+            'summary': _('The book goes back on the shelf.'),
+            'notes': [_('The reader can borrow again tomorrow.')],
+            'emails': [{'to': self.reader_id.name, 'subject': _('Thank you')}],
+        }
+```
+
+- All keys are optional; `None` means "nothing to add". `summary` replaces the main sentence, `notes` are shown under it, `emails` are added to "Who will be told" (for emails that a queue or a scheduled action sends later).
+- It adds and never hides: every recorded change stays in the popup.
+- It runs inside the preview, after the click and before the rollback, as the user who clicked. Read only: do not write. Do not use `sudo` to show more than that user may read.
+- An error in it is logged and ignored.
+
+### Preview a click with several steps as one
+
+A custom screen that calls the server through the `orm` service is previewed without any change, but only its first step that changes data can be shown. To show the whole click, put its steps in one server method and ask first:
+
+```js
+async onSubmit() {
+    const preview = this.env.services.preview_mode;
+    const mayRun = (await preview?.confirmClick({
+        model: "library.loan",
+        method: "submit_all",
+        args: [this.state.values],
+        label: _t("Submit"),
+    })) ?? true;
+    if (!mayRun) {
+        return; // "Go back": nothing was saved
+    }
+    // ... the steps the button always did: they open no second popup
+}
+```
+
+`confirmClick` resolves to `true` when the click may run (confirmed, or Preview Mode is off) and to `false` after "Go back". The same code works unchanged when `preview_mode` is not installed. `submit_all` is run only for the preview and always rolled back, unless your screen calls it too.
+
+How a click is followed, and its limits: a server call belongs to a click while the click's own code runs, and again each time a server answer it waited for arrives. Reads never open a popup, nor do calls made while a page loads, by timers or by the bus. A click is lost, and no popup opens, if it first waits for a timer or reads a file. Calls to your own routes (`rpc("/my/route")`) are not previewed: use `confirmClick`. "Go back" rejects the call with an error whose message is "Cancelled. Nothing was saved."; a screen that catches errors shows that text, and one that does not stays as it was, without an error dialog.
+
+### Add a table
 
 Another module can add a table to the popup. Make a small glue module that depends on `preview_mode` and on the app it describes; with `auto_install` it loads only when both are present.
 
@@ -84,7 +135,7 @@ Rules:
 - Return `title`, `columns` (optional) and `rows` (lists of text). A section with no rows is not shown.
 - It runs inside the preview, before the rollback, so changed records can still be read. Read only: do not write.
 - Always call `super()` and append. An exception in your code is swallowed and the popup opens without your section.
-- Sections appear in the popup after the journal tables and in the Copy text.
+- Sections appear in the popup after the journal tables and in the Copy text. `_preview_mode_describe` does not replace them.
 
 ## Run the tests
 
